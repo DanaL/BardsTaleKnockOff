@@ -17,7 +17,7 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
 {
   public void OnKey(SDL_KeyboardEvent key)
   {
-    bool canRaiseStat = c.Gold >= 100 && c.AbilityPoints > 0;
+    bool canRaiseStat = c.AbilityPoints > 0;
 
     switch (key.scancode)
     {
@@ -28,7 +28,6 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
         if (canRaiseStat)
         {
           c.Str += 1;
-          c.Gold -= 100;
           c.AbilityPoints -= 1;
         }
         break;
@@ -36,7 +35,6 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
         if (canRaiseStat)
         {
           c.Dex += 1;
-          c.Gold -= 100;
           c.AbilityPoints -= 1;
         }
         break;
@@ -45,7 +43,6 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
         {
           int hpDelta = c.MaxHP - c.HP;
           c.Con += 1;
-          c.Gold -= 100;
           c.AbilityPoints -= 1;
           c.HP = c.MaxHP - hpDelta;
         }
@@ -55,7 +52,6 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
         {
           int mpDelta = c.MaxMP - c.MP;
           c.Lore += 1;
-          c.Gold -= 100;
           c.AbilityPoints -= 1;
           c.MP = c.MaxMP - mpDelta;
         }
@@ -64,7 +60,6 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
         if (canRaiseStat)
         {
           c.Luck += 1;
-          c.Gold -= 100;
           c.AbilityPoints -= 1;
         }
         break;
@@ -83,21 +78,12 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
     lines.Add($"Gold: {c.Gold}");
 
     lines.AddRange("", "P) Pool gold");
-
-    if (c.Gold < 100)
-    {
-      lines.AddRange("", "", "Tuition fees to raise an ability are 100 gp.");
-    }
-    else
-    {
-      lines.AddRange("", "", "", "Raise which stat?");
-      lines.Add("1) Strength");
-      lines.Add("2) Dexterity");
-      lines.Add("3) Constitution");
-      lines.Add("4) Lore");
-      lines.Add("5) Luck");
-    }
-    
+    lines.AddRange("", "", "", "Raise which stat?");
+    lines.Add("1) Strength");
+    lines.Add("2) Dexterity");
+    lines.Add("3) Constitution");
+    lines.Add("4) Lore");
+    lines.Add("5) Luck");
 
     ui.DrawNoBackground("Training Hall");
     ui.DrawTextPanel(lines);
