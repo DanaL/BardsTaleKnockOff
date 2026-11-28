@@ -24,8 +24,6 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
   // A message to be written after the player wins the fight
   public string VictoryMessage { get; set; } = "";
-  // A fact to be set upon Victory
-  public Fact? VictoryFact { get; set; } = null;
   // A function to call on victory
   public Action? VictoryHandler { get; set; } = null; 
 
@@ -418,9 +416,6 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       TreasureChestScreen scr = new(_app, gold, ItemsFound(monstersDefeated), xp);
       _app.Screens.Push(scr);
     }
-
-    if (VictoryFact is not null)
-      _app.GameState.FactDb[VictoryFact.Key] = VictoryFact;
 
     if (VictoryHandler is not null)
       VictoryHandler();

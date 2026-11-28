@@ -200,7 +200,17 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
           Monster ogre = MonsterCatalog.Get(Monsters.Ogre, app.Rng);
           ogre.HP = 35; // an especially tough ogre
           ogre.Rank += 1;
-          app.Screens.Push(new BattleScreen(app, [new() { Monsters = [ogre], Distance = 10 }], false) { RetreatLoc = (19, 8, app.GameState.Facing.Opposite()), VictoryMessage = "A sinister aura emanates from the portal to the east." });
+          var bs = new BattleScreen(app, [new() { Monsters = [ogre], Distance = 10 }], false) 
+          { 
+            RetreatLoc = (19, 8, app.GameState.Facing.Opposite()), 
+            VictoryMessage = "A sinister aura emanates from the portal to the east.",
+            VictoryHandler = () =>
+            {
+              var f = new FlagFact("TownOgreSlain", true);
+              GS.FactDb[f.Key] = f;
+            }
+          };
+          app.Screens.Push(bs);
           app.Screens.Push(new PopupScreen(app, "An enormous ogre bars your path!"));
         }
         break;
@@ -405,7 +415,11 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     { 
       ItemDrop = battleFact.ItemId, 
       VictoryMessage = $"You find {prize.Name.IndefArticle()}",
-      VictoryFact = new BattleWonFact(GS.X, GS.Y, GS.CurrLevel)
+      VictoryHandler = () =>
+      {
+        var fact = new BattleWonFact(GS.X, GS.Y, GS.CurrLevel);
+        GS.FactDb[fact.Key] = fact;
+      }      
     };
     app.Screens.Push(bs);
   }
@@ -415,15 +429,13 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     Monster m = MonsterCatalog.Get(fact.Monster, app.Rng);
     m.HP += fact.BonusHP;
 
-     BattleScreen bs = new(app, [new() { Monsters = [ m ], Distance = 10 }], false) 
-    { 
-      VictoryFact = new BattleWonFact(GS.X, GS.Y, GS.CurrLevel),
-      VictoryHandler = Victory
-    };
+    BattleScreen bs = new(app, [new() { Monsters = [ m ], Distance = 10 }], false) { VictoryHandler = Victory };
     app.Screens.Push(bs);
 
     void Victory()
     {
+      var fact = new BattleWonFact(GS.X, GS.Y, GS.CurrLevel);
+      GS.FactDb[fact.Key] = fact;
       Tile tile = app.GameState.CurrMap.TileAt(app.GameState.X, app.GameState.Y);
       app.GameState.CurrMap.SetTile(app.GameState.X, app.GameState.Y, tile with { Feature = Feature.StairsDown });
       string savePath = Serialize.LevelPath(app.CampaignName, app.GameState.CurrLevel);
