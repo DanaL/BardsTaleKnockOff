@@ -71,14 +71,16 @@ class SpendAbilityPointsScreen(App app, Character c) : IScreen
 
   public void Draw(GameUI ui)
   {
-    List<string> lines = [ $"{c.Name} has {c.AbilityPoints} ability points to spend." ];
+    List<string> lines = [ ];
     
     lines.Add($"Strength: {c.Str}  Dexterity: {c.Dex}  Constitution: {c.Con}");
     lines.Add($"Lore: {c.Lore}  Luck: {c.Luck}");
     lines.Add($"Gold: {c.Gold}");
 
     lines.AddRange("", "P) Pool gold");
-    lines.AddRange("", "", "", "Raise which stat?");
+    string p = c.AbilityPoints > 1 ? "points" : "point";
+    lines.AddRange("", $"{c.Name} has {c.AbilityPoints} ability {p} to spend.");
+    lines.AddRange("", "Raise which stat?");
     lines.Add("1) Strength");
     lines.Add("2) Dexterity");
     lines.Add("3) Constitution");
