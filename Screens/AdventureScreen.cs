@@ -27,6 +27,16 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
   SpellInfo? _spellToCast = null;
   ulong _idleTime = 0;
 
+  // Checking for random encounters is on a separate timer from 
+  // increasing MP etc
+  const ulong IDLE_ENC_GRACE_MS = 5000;
+  const ulong IDLE_ENC_ROLL = 2000;
+  const double IDLE_ENC_RAMP = 0.05;
+  const double IDLE_ENC_CAP = 0.8;
+  ulong _idleEncMs = 0;
+  ulong _nextEndRollMs = IDLE_ENC_GRACE_MS + IDLE_ENC_ROLL;
+  double _idleOdds = -1;
+
   public void OnKey(SDL_KeyboardEvent key)
   {
     if (_glimpseMs > 0)
@@ -686,7 +696,7 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
 
   public void AbortSelection() => _caster = null;
 
-  bool IsEncounter()
+  int EncounterOdds()
   {
     int odds = 5;
 
@@ -701,16 +711,24 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
 
     if (app.GameState.Party.Buffs.Any(b => b.Buff == Buff.SoftStep))
       odds *= 2;
-    
-    //return false;
-    return app.Rng.Next(odds) == 0;
+
+    return odds;
   }
+
+  bool IsEncounter() => app.Rng.Next(EncounterOdds()) == 0;
 
   public void Draw(GameUI ui)
   {
     ui.DrawDungeonView(GS);
     ui.DrawTextPanel(GS.Messages);
     ui.DrawRoster(GS);
+  }
+
+  void ResetIdleEncounterTimer()
+  {
+    _idleEncMs = 0;
+    _nextEndRollMs = IDLE_ENC_GRACE_MS + IDLE_ENC_ROLL;
+    _idleOdds = -1;  
   }
 
   public void Update(ulong elapsedMs)
@@ -726,10 +744,30 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       _glimpseMs = GLIMPSE_DURATION;
     }
 
+    // Turns pass while the player is idle
     _idleTime += elapsedMs;
     if (_idleTime >= 10_000)
     {
       ResolveTurn();
+    }
+
+    // Random encounters at increasingly likely odds until
+    // we have one
+    _idleEncMs += elapsedMs;
+    if (_idleEncMs >= _nextEndRollMs)
+    {
+      _nextEndRollMs += IDLE_ENC_ROLL;
+      if (_idleOdds < 0)
+        _idleOdds = 1.0 / EncounterOdds();
+      if (app.Rng.NextDouble() < _idleOdds)
+      {
+        ResetIdleEncounterTimer();
+        SetUpEncounter();
+      }
+      else
+      {
+        _idleOdds = Math.Min(_idleOdds + IDLE_ENC_RAMP, IDLE_ENC_CAP);
+      }
     }
   }
 }
