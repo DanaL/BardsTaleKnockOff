@@ -13,7 +13,7 @@ using SDL;
 
 namespace BardsTaleKnockOff;
 
-class PurchaseScreen(App app, Character character, List<(Item, int)> inventory) : IScreen
+class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IScreen
 {
   const int VISIBLE_ROWS = 20;
 
@@ -43,8 +43,8 @@ class PurchaseScreen(App app, Character character, List<(Item, int)> inventory) 
 
   void CheckPurchase()
   {
-    Item item = inventory[_cursor].Item1;
-    int count = inventory[_cursor].Item2;
+    Item item = ItemCatalog.Item(inventory[_cursor].Id) ;
+    int count = inventory[_cursor].Count;
     int price = item.Value * count;
     if (item.Value > character.Gold)
     {
@@ -86,12 +86,13 @@ class PurchaseScreen(App app, Character character, List<(Item, int)> inventory) 
     {
       highlight = _cursor + 2;
       bool anyCannotUse = false;
-      foreach (var (item, count) in inventory)
+      foreach (var invSlot in inventory)
       {
-        int price = item.Value * count;
+        Item item = ItemCatalog.Item(invSlot.Id);
+        int price = item.Value * invSlot.Count;
         string s = item.Name;
-        if (count > 1)
-          s += $" ({count})";
+        if (invSlot.Count > 1)
+          s += $" ({invSlot.Count})";
         s += $" - ${price}";
 
         if (!item.UseableBy.HasFlag(character.Role)) 
@@ -124,7 +125,7 @@ class PurchaseScreen(App app, Character character, List<(Item, int)> inventory) 
 class ShoppeScreen : IScreen, IInventorySelectionScreen
 {
   readonly App _app;
-  List<(Item, int)> _inventory = [];
+  List<InvSlot> _inventory = [];
 
   const int MAIN = 0;
   const int MENU = 1;
@@ -139,26 +140,26 @@ class ShoppeScreen : IScreen, IInventorySelectionScreen
 
     // The shop always has some items in stock and later will stock items
     // the player sells them
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.DAGGER), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.MACE), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.STAFF), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.SHORTSWORD), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.BROADSWORD), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.HALBERD), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.SHORTBOW), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.LONGBOW), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.ARROW), 10));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.ROBES), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.LEATHER_ARMOUR), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.CHAIN_MAIL),1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.SPLINT_MAIL), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.PLATE_ARMOUR), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.GAUNTLETS), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.LEATHER_GLOVES), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.HELM), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.BUCKLER), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.TOWER_SHIELD), 1));
-    _inventory.Add((ItemCatalog.Item(ItemCatalog.TORCH), 1));
+    _inventory.Add(new(ItemCatalog.DAGGER, false, 1));
+    _inventory.Add(new(ItemCatalog.MACE, false, 1));
+    _inventory.Add(new(ItemCatalog.STAFF, false, 1));
+    _inventory.Add(new(ItemCatalog.SHORTSWORD, false, 1));
+    _inventory.Add(new(ItemCatalog.BROADSWORD, false, 1));
+    _inventory.Add(new(ItemCatalog.HALBERD, false, 1));
+    _inventory.Add(new(ItemCatalog.SHORTBOW, false, 1));
+    _inventory.Add(new(ItemCatalog.LONGBOW, false, 1));
+    _inventory.Add(new(ItemCatalog.ARROW, false, 10));
+    _inventory.Add(new(ItemCatalog.ROBES, false, 1));
+    _inventory.Add(new(ItemCatalog.LEATHER_ARMOUR, false, 1));
+    _inventory.Add(new(ItemCatalog.CHAIN_MAIL, false, 1));
+    _inventory.Add(new(ItemCatalog.SPLINT_MAIL, false, 1));
+    _inventory.Add(new(ItemCatalog.PLATE_ARMOUR, false, 1));
+    _inventory.Add(new(ItemCatalog.GAUNTLETS, false, 1));
+    _inventory.Add(new(ItemCatalog.LEATHER_GLOVES, false, 1));
+    _inventory.Add(new(ItemCatalog.HELM, false, 1));
+    _inventory.Add(new(ItemCatalog.BUCKLER, false, 1));
+    _inventory.Add(new(ItemCatalog.TOWER_SHIELD, false, 1));
+    _inventory.Add(new(ItemCatalog.TORCH, false, 1));
   }
 
   public void OnKey(SDL_KeyboardEvent key)
