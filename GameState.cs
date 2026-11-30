@@ -32,6 +32,8 @@ class GameState
   // most recent lines as fit.
   public List<string> Messages { get; } = [];
 
+  public List<InvSlot> ShoppeInventory { get; set; } = [];
+  
   const int MaxMessages = 50;
 
   // I made life difficult for myself by deciding that Turn 0 of the game is 

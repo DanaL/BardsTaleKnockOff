@@ -243,7 +243,7 @@ class Character : IBeing
     int slot = Array.IndexOf(Inventory, null);
     if (slot < 0)
       return false;
-    Inventory[slot] = new(id, false, count, Charges:item.DefaultCharges);
+    Inventory[slot] = new(id, false, count, itemCharges);
 
     return true;
   }

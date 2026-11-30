@@ -16,7 +16,7 @@ namespace BardsTaleKnockOff;
 record struct PartyInfo(int Slot, string Name);
 record SaveFileInfo(string CampaignName, string Path);
 record SaveGameInfo(List<Character> Roster, List<PartyInfo> Party, ulong Turn, Dictionary<string, Fact>? Facts,
-                      Dictionary<int, Item>? UniqueItems, HashSet<int>? QuestItems);
+                      Dictionary<int, Item>? UniqueItems, HashSet<int>? QuestItems, List<InvSlot>? ShoppeInventory);
 
 // A campaign is saved as a folder named after it, holding <campaign>.dat
 // (roster, party, facts...) and the generated dungeon levels as
@@ -53,7 +53,7 @@ internal class Serialize
     }
 
     SaveGameInfo sgi = new(app.Roster, party, app.GameState.Turn, app.GameState.FactDb, ItemCatalog.UniqueItems,
-        app.GameState.Party.QuestItems);
+        app.GameState.Party.QuestItems, app.GameState.ShoppeInventory);
     var bytes = JsonSerializer.SerializeToUtf8Bytes(sgi, JsonOptions);
 
     // In the future, when this is a real game, I'm going to have check player names for invalid characters or build a
@@ -117,5 +117,6 @@ internal class Serialize
 
     ItemCatalog.LoadUniqueItems(sgi.UniqueItems);
     app.GameState.Party.QuestItems = sgi.QuestItems;
+    app.GameState.ShoppeInventory = sgi.ShoppeInventory ?? [];
   }
 } 

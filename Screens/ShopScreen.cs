@@ -43,8 +43,10 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
 
   void CheckPurchase()
   {
-    Item item = ItemCatalog.Item(inventory[_cursor].Id) ;
-    int count = inventory[_cursor].Count;
+    InvSlot slot = inventory[_cursor];
+    Item item = ItemCatalog.Item(slot.Id);
+    int count = slot.Count;
+    int charges = slot.Charges;
     int price = item.Value * count;
     if (item.Value > character.Gold)
     {
@@ -57,11 +59,20 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
     else
     {
       character.Gold -= price;
-      character.AddItem(item.Id, count, item.DefaultCharges);
+      character.AddItem(item.Id, count, charges);
       string n = item.Name.ToLower();
       if (count > 1)
         n = $"{n.Pluralize()} ({count})";
       app.Screens.Push(new PopupScreen(app, $"{character.Name} purchases the {n} for {price} gp."));
+
+      bool defaultItem = ShoppeScreen.DefaultItems.Any(s => s.ItemId == slot.Id);
+      if (!defaultItem)
+      {
+        inventory.Remove(slot);
+        app.GameState.ShoppeInventory.Remove(slot);
+        if (_cursor >= inventory.Count)
+          MoveCursor(-1);
+      }
     }
   }
 
@@ -125,7 +136,7 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
 class ShoppeScreen : IScreen, IInventorySelectionScreen
 {
   readonly App _app;
-  List<InvSlot> _inventory = [];
+  readonly List<InvSlot> _inventory = [];
 
   const int MAIN = 0;
   const int MENU = 1;
@@ -134,32 +145,23 @@ class ShoppeScreen : IScreen, IInventorySelectionScreen
 
   Character? _shopper = null;
 
+  // The default items the shop always has in stock
+  public static HashSet<(int ItemId, int Count)> DefaultItems { get; set; } = [
+    (ItemCatalog.DAGGER, 1), (ItemCatalog.MACE, 1), (ItemCatalog.STAFF, 1), (ItemCatalog.SHORTSWORD, 1), (ItemCatalog.BROADSWORD, 1),
+    (ItemCatalog.HALBERD, 1), (ItemCatalog.SHORTBOW, 1), (ItemCatalog.LONGBOW, 1), (ItemCatalog.ARROW, 10), (ItemCatalog.ROBES, 1),
+    (ItemCatalog.LEATHER_ARMOUR, 1), (ItemCatalog.CHAIN_MAIL, 1), (ItemCatalog.SPLINT_MAIL, 1), (ItemCatalog.PLATE_ARMOUR, 1),
+    (ItemCatalog.GAUNTLETS, 1), (ItemCatalog.LEATHER_GLOVES, 1), (ItemCatalog.HELM, 1), (ItemCatalog.BUCKLER, 1),
+    (ItemCatalog.TOWER_SHIELD, 1), (ItemCatalog.TORCH, 1)
+  ];
+
   public ShoppeScreen(App app)
   {
     _app = app;
 
-    // The shop always has some items in stock and later will stock items
-    // the player sells them
-    _inventory.Add(new(ItemCatalog.DAGGER, false, 1));
-    _inventory.Add(new(ItemCatalog.MACE, false, 1));
-    _inventory.Add(new(ItemCatalog.STAFF, false, 1));
-    _inventory.Add(new(ItemCatalog.SHORTSWORD, false, 1));
-    _inventory.Add(new(ItemCatalog.BROADSWORD, false, 1));
-    _inventory.Add(new(ItemCatalog.HALBERD, false, 1));
-    _inventory.Add(new(ItemCatalog.SHORTBOW, false, 1));
-    _inventory.Add(new(ItemCatalog.LONGBOW, false, 1));
-    _inventory.Add(new(ItemCatalog.ARROW, false, 10));
-    _inventory.Add(new(ItemCatalog.ROBES, false, 1));
-    _inventory.Add(new(ItemCatalog.LEATHER_ARMOUR, false, 1));
-    _inventory.Add(new(ItemCatalog.CHAIN_MAIL, false, 1));
-    _inventory.Add(new(ItemCatalog.SPLINT_MAIL, false, 1));
-    _inventory.Add(new(ItemCatalog.PLATE_ARMOUR, false, 1));
-    _inventory.Add(new(ItemCatalog.GAUNTLETS, false, 1));
-    _inventory.Add(new(ItemCatalog.LEATHER_GLOVES, false, 1));
-    _inventory.Add(new(ItemCatalog.HELM, false, 1));
-    _inventory.Add(new(ItemCatalog.BUCKLER, false, 1));
-    _inventory.Add(new(ItemCatalog.TOWER_SHIELD, false, 1));
-    _inventory.Add(new(ItemCatalog.TORCH, false, 1));
+    foreach (var (itemId, count) in DefaultItems)
+      _inventory.Add(new(itemId, false, count));
+    
+    _inventory.AddRange(_app.GameState.ShoppeInventory);
   }
 
   public void OnKey(SDL_KeyboardEvent key)
@@ -261,6 +263,13 @@ class ShoppeScreen : IScreen, IInventorySelectionScreen
       _shopper.Inventory[invIdx] = null;      
       _app.Screens.Push(new PopupScreen(_app, $"{_shopper.Name} sells {n.DefArticle()} for {sellValue} gp."));
       _shopper.Gold += sellValue;
+
+      bool defaultItem = DefaultItems.Any(s => s.ItemId == slot.Id);
+      if (!defaultItem)
+      {
+        _inventory.Add(slot);
+        _app.GameState.ShoppeInventory.Add(slot);
+      }
     }
   }
 
