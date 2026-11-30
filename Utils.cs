@@ -87,16 +87,20 @@ static class Util
     ["dungeon"] = [ 
     /* Level 1 */ [ (Monsters.Goblin, 8), (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
                     (Monsters.Conjurer0, 4), (Monsters.Magician0, 4), (Monsters.Spider, 4), (Monsters.Nomad, 4),
-                    (Monsters.Barbarian, 8), (Monsters.Slime, 8), (Monsters.AcidicSlime, 6) ],
-    /* Level 2 */ [ (Monsters.Goblin, 8), (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
+                    (Monsters.Barbarian, 8), (Monsters.Slime, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4),
+                    (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
+    /* Level 2 */ [ (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
                     (Monsters.Conjurer0, 4), (Monsters.Magician0, 4), (Monsters.Spider, 4), (Monsters.Nomad, 4),
-                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.Slime, 8), (Monsters.AcidicSlime, 6) ],
-    /* Level 3 */ [ (Monsters.Goblin, 8), (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
+                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.Slime, 8), (Monsters.AcidicSlime, 6),
+                    (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
+    /* Level 3 */ [ (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
                     (Monsters.Conjurer0, 4), (Monsters.Magician0, 4), (Monsters.Spider, 4), (Monsters.Nomad, 4),
-                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6) ],
-    /* Level 4 */ [ (Monsters.Goblin, 8), (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
+                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), 
+                    (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
+    /* Level 4 */ [ (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
                     (Monsters.Conjurer0, 4), (Monsters.Magician0, 4), (Monsters.Spider, 4), (Monsters.Nomad, 4),
-                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6) ],
+                    (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), 
+                    (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
     ],
   };
   
@@ -217,6 +221,8 @@ static class StringUtils
     }
     else if (s.EndsWith("lf"))
       return s[..^1] + "ves";
+    else if (s.EndsWith("man"))
+      return s[..^1] + "en";
     else if (s.EndsWith('s') || s.EndsWith('x') || s.EndsWith("ch"))
       return s + "es";
     else

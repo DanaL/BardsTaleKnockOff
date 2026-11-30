@@ -80,8 +80,8 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
 
 enum Monsters
 {
-  Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Barbarian, Wolf, BlackWidow, Slime,
-  AcidicSlime
+  Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
+  Slime, AcidicSlime, HalfOrc, Zombie, Swordsman
 }
 
 class MonsterCatalog
@@ -97,11 +97,15 @@ class MonsterCatalog
     Monsters.Conjurer0 => new Monster("Conjurer", 9, rng.Next(1, 10), 18, 1, 4, 100, rng.Next(25, 61), MonsterScript.Conjuror0, "attacks", "magicuser_yellow.png", MonsterFlag.Ranged, 1),
     Monsters.Magician0 => new Monster("Magician", 9, rng.Next(1, 10), 18, 1, 4, 100, rng.Next(25, 61), MonsterScript.Magician0, "attacks", "magicuser_green.png", MonsterFlag.Ranged, 1),
     Monsters.Nomad => new Monster("Nomad", 6, rng.Next(8, 16), 17, 3, 12, 120, rng.Next(40, 121), MonsterScript.Melee, "attacks", "barbarian.png", MonsterFlag.None, 1),
-    Monsters.Barbarian => new Monster("Barbarian", 6, rng.Next(10, 18), 16, 4, 16, 180, rng.Next(50, 141), MonsterScript.Melee, "attacks", "barbarian.png", MonsterFlag.None, 1),
+    Monsters.Mercenary => new Monster("Mercenary", 5, rng.Next(8, 16), 16, 3, 12, 220, rng.Next(100, 181), MonsterScript.Melee, "swings at", "barbarian.png", MonsterFlag.None, 2),
+    Monsters.Barbarian => new Monster("Barbarian", 6, rng.Next(10, 18), 16, 4, 16, 180, rng.Next(50, 141), MonsterScript.Melee, "attacks", "barbarian.png", MonsterFlag.None, 2),
     Monsters.Spider => new Monster("Spider", 6, rng.Next(5, 12), 17, 3, 12, 120, rng.Next(20, 51), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.None, 1),
     Monsters.Ogre => new Monster("Ogre", 6, rng.Next(8, 24), 14, 6, 24, 1024, rng.Next(100, 151), MonsterScript.Melee, "swings", "orc.png", MonsterFlag.None, 3),
     Monsters.Wolf => new Monster("Wolf", 6, rng.Next(10, 18), 15, 4, 16, 256, rng.Next(20, 41), MonsterScript.Melee, "bites", "canine.png", MonsterFlag.None, 2),
-    Monsters.BlackWidow => new Monster("Black Widow", 5, rng.Next(2, 18), 15, 5, 20, 1024, rng.Next(75, 151), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.Poison, 2),    
+    Monsters.BlackWidow => new Monster("Black Widow", 5, rng.Next(2, 19), 15, 5, 20, 1024, rng.Next(75, 151), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.Poison, 2),
+    Monsters.HalfOrc => new Monster("Half-Orc", 5, rng.Next(12, 20), 16, 4, 16, 256, rng.Next(120, 161), MonsterScript.Melee, "attacks", "orc.png", MonsterFlag.None, 3),
+    Monsters.Zombie => new Monster("Zombie", 5, rng.Next(12, 20), 16, 5, 20, 512, rng.Next(40, 101), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead, 3),
+    Monsters.Swordsman => new Monster("Swordsman", 4, rng.Next(12, 20), 16, 4, 16, 512, rng.Next(100, 181), MonsterScript.Melee, "slashes at", "barbarian.png", MonsterFlag.None, 3),
     _ => throw new Exception($"Unknown monster id {id}")  
   };
 }
