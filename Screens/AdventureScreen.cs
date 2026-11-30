@@ -332,6 +332,10 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
         string shrineTxt = "A small shrine has been built here. Approach it?";
         app.Screens.Push(new ConfirmScreen(app, shrineTxt, VisitShrine));
         break;
+      case Feature.TaintedShrine:
+        string taintedShrineTxt = "A small shrine has been built here. Approach it?";
+        app.Screens.Push(new ConfirmScreen(app, taintedShrineTxt, VisitTaintedShrine));
+        break;
       default:
         if (IsEncounter())
           SetUpEncounter();
@@ -380,6 +384,28 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
 
       GS.FactDb[flagKey] = new TemporaryDungeonStateFact(GS.X, GS.Y, GS.CurrLevel, GS.CurrRegion);
     }
+  }
+
+  void VisitTaintedShrine()
+  {
+    // Eventually the monster will scale up in power based on the dungeon level
+    Monster zombie = MonsterCatalog.Get(Monsters.Zombie, app.Rng);
+    zombie.MaxHP += 10;
+    zombie.HP += 10;
+    zombie.Rank += 1;
+    var bs = new BattleScreen(app, [new() { Monsters = [zombie], Distance = 10 }], false) 
+    { 
+      VictoryMessage = "An evil aura departs from the shrine.",
+      VictoryHandler = () =>
+      {
+        Tile tile = GS.CurrMap.TileAt(GS.X, GS.Y);
+        GS.CurrMap.SetTile(GS.X, GS.Y, tile with { Feature = Feature.Shrine });
+        string savePath = Serialize.LevelPath(app.CampaignName, app.GameState.CurrLevel);
+        MapDiskUtils.Save(GS.CurrMap, savePath);
+      }
+    };
+    app.Screens.Push(bs);
+    app.Screens.Push(new PopupScreen(app, "The shrine has been desecrated by an evil spirit!"));
   }
 
   void FallIntoWater()
