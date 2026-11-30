@@ -14,7 +14,7 @@ namespace BardsTaleKnockOff;
 // Use Item not implemented yet...
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
                     Pass, ShootBow, SpecialMonsterAbility, UseItem }
-enum MonsterSpell { ArcFire0, FreezeFoes, Invisibility, WitherStrike, Zap }
+enum MonsterSpell { ArcFire0, ArcFire1, FreezeFoes, Invisibility, WitherStrike, Zap }
 
 record struct BattleChoice(PartySlot PartySlot, BattleAction Action, int Group, PartySlot TargetPartySlot, 
                               SpellInfo? Spell, int InvIdx, MonsterSpell? HirelingSpell);
@@ -425,8 +425,13 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     List<MonsterSpell> opts = [];
     switch (m.Script)
     {
-      case MonsterScript.Conjuror0:
+      case MonsterScript.Conjurer0:
         opts.Add(MonsterSpell.ArcFire0);
+        if (rng.Next(3) == 0)
+          opts.Add(MonsterSpell.FreezeFoes);
+        break;
+      case MonsterScript.Conjurer1:
+        opts.Add(MonsterSpell.ArcFire1);
         if (rng.Next(3) == 0)
           opts.Add(MonsterSpell.FreezeFoes);
         break;
@@ -440,6 +445,13 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (rng.Next(7) == 0)
           opts.Add(MonsterSpell.WitherStrike);
         break;
+      case MonsterScript.Magician1:        
+        opts.Add(MonsterSpell.Zap);
+        if (!m.Buffs.Any(b => b.Buff == Buff.Invisibility))
+          opts.Add(MonsterSpell.Invisibility);
+        if (rng.Next(5) == 0)
+          opts.Add(MonsterSpell.WitherStrike);
+        break;
     }
 
     return opts;
@@ -449,6 +461,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   Action BuildMonsterSpell(Monster m, MonsterSpell spell, List<IBeing> targets) => spell switch
   {
     MonsterSpell.ArcFire0 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 1) : () => { },
+    MonsterSpell.ArcFire1 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 3) : () => { },
     MonsterSpell.Invisibility => () => MonsterCastInvisibility(m),
     MonsterSpell.FreezeFoes => () => MonsterCastFreezeFoes(m, targets),
     MonsterSpell.WitherStrike => () => MonsterCastWitherStrike(m, MPickTarget(targets)),
