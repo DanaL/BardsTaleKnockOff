@@ -61,6 +61,14 @@ class PortalScreen(App app, string portal) : IScreen
 
   void UsePortal()
   {
+    // Clear out the facts that should only persist while the party is in the region
+    List<Fact> tempFacts = [.. app.GameState.FactDb.Values
+                          .Where(f => f is TemporaryDungeonStateFact tf && tf.Region == app.GameState.CurrRegion )];
+    foreach (Fact f in tempFacts)
+    {
+      app.GameState.FactDb.Remove(f.Key);
+    }
+
     switch (portal)
     {
       case "WizTowerEntrance":

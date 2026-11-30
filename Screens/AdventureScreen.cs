@@ -328,6 +328,10 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
           FallIntoWater();
         }
         break;
+      case Feature.Shrine:
+        string shrineTxt = "A small shrine has been built here. Approach it?";
+        app.Screens.Push(new ConfirmScreen(app, shrineTxt, VisitShrine));
+        break;
       default:
         if (IsEncounter())
           SetUpEncounter();
@@ -355,6 +359,27 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     else
       scr = new EncounterScreen(app, monsters);
     app.Screens.Push(scr);
+  }
+
+  void VisitShrine()
+  {
+    string flagKey = $"TemporaryDungeonState#{GS.X},{GS.Y},{GS.CurrLevel},{GS.CurrRegion}";
+    if (GS.FactDb.ContainsKey(flagKey))
+    {
+      app.Screens.Push(new PopupScreen(app, "A lingering feeling of peace remains near the shrine."));
+    }
+    else
+    {
+      app.Screens.Push(new PopupScreen(app, "As you approach, the shrine begins to glow with a soft, holy light. You feel fully refreshed!"));
+      foreach (var c in GS.Party.ActiveMembers())
+      {
+        c.HP = c.MaxHP;
+        c.MP = c.MaxMP;
+        c.Condition = "";
+      }
+
+      GS.FactDb[flagKey] = new TemporaryDungeonStateFact(GS.X, GS.Y, GS.CurrLevel, GS.CurrRegion);
+    }
   }
 
   void FallIntoWater()

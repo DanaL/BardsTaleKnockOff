@@ -35,7 +35,7 @@ interface IBeing
   string FullName { get; }
   int HP { get; set; }
   int MaxHP { get; }
-  int MP { get; }
+  int MP { get; set; }
   int MaxMP { get; }
   int AC { get; }
   int THAC0 { get; }
@@ -59,6 +59,7 @@ interface IBeing
 [JsonDerivedType(typeof(BattleWonFact), "battlewon")]
 [JsonDerivedType(typeof(StairGuardianFact), "stairguardian")]
 [JsonDerivedType(typeof(MoatLeverFact), "moatlever")]
+[JsonDerivedType(typeof(TemporaryDungeonStateFact), "tempdungeonstate")]
 abstract record Fact(string Key);
 record FlagFact(string Key, bool Value) : Fact(Key);
 record PortcullisStateFact(int X, int Y, int Level, Dir Dir, bool Open) : Fact($"Portcullis#{X},{Y},{Level}");
@@ -69,6 +70,7 @@ record ItemDropBattleFact(int X, int Y, int Level, int ItemId, Monsters Monster,
 record BattleWonFact(int X, int Y, int Level) : Fact($"BattleWon#{X},{Y},{Level}");
 record StairGuardianFact(int X, int Y, int Level, Monsters Monster, int BonusHP, string Desc) : Fact($"StairGuardian#{X},{Y},{Level}");
 record MoatLeverFact(int X, int Y, int Level, int StairsX, int StairsY) : Fact($"MoatLever#{X},{Y},{Level}");
+record TemporaryDungeonStateFact(int X, int Y, int Level, string Region) : Fact($"TemporaryDungeonState#{X},{Y},{Level},{Region}");
 
 static class Util
 {

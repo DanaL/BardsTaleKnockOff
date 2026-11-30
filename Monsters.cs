@@ -41,8 +41,8 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
   public int Rank { get; set; } = rank;
   public string Condition { get; set; } = "";  
   public List<TempBuff> Buffs { get; set; } = [];
-  public int MP => 0;
-  public int MaxMP => 0;
+  public int MP { get; set; } = 0;
+  public int MaxMP { get; set; } = 0;
   public string RoleName => "Monster";
   
   int _baseAC { get; } = ac;
