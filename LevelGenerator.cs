@@ -774,7 +774,99 @@ class LevelGenerator
     var room = rooms[roomId];
     rooms.RemoveAt(roomId);
 
-   CreateCharnelHouse(lvl, levelNum, room, rng);
+    double count = rng.NextDouble();
+    int numRooms = count <= 0.7 ? 1 : 2;
+    for (int j = 0; j < numRooms; j++)
+    {
+      if (rng.Next(2) == 0)
+        CreateCharnelHouse(lvl, levelNum, room, rng);
+      else
+        SpiralTrickRoom(lvl, levelNum, rooms, gs, rng);
+    }
+    
+  }
+
+  static void SpiralTrickRoom(DungeonLevel lvl, int levelNum, List<Room> rooms, GameState gs, Rng rng)
+  {
+    List<int> roomIds = [];
+    for (int j = 0; j < rooms.Count; j++)
+    {
+      if (HasSingleCornerExit(rooms[j]))
+        roomIds.Add(j);
+    }
+
+    if (roomIds.Count == 0)
+      return;
+
+    int roomId = roomIds[rng.Next(roomIds.Count)];
+    Room room = rooms[roomId];
+    rooms.RemoveAt(roomId);
+
+    var path = MakeSpiralPath(lvl, room);
+
+    Console.WriteLine();
+
+    static bool HasSingleCornerExit(Room room)
+    {
+      if (room.Exits.Count != 1)
+        return false;
+
+      var (x, y, _) = room.Exits[0];
+      var sqs = room.Floors.Keys;
+      int minX = sqs.Min(s => s.X), maxX = sqs.Max(s => s.X);
+      int minY = sqs.Min(s => s.Y), maxY = sqs.Max(s => s.Y);
+
+      return (x == minX || x == maxX) && (y == minY || y == maxY);
+    }
+  }
+
+  static List<(int X, int Y)> MakeSpiralPath(DungeonLevel lvl, Room room)
+  {
+    Door door = room.Exits[0];
+    int x = door.X, y = door.Y;
+    Dir heading = door.Dir.Opposite();
+
+    var (lx, ly) = heading.TurnLeft().Delta();
+    bool turnLeft = room.Floors.ContainsKey((x + lx, y + ly));
+
+    HashSet<(int, int)> visited = [(x, y)];
+    List<(int X, int Y)> path = [(x, y)];
+
+    while (true)
+    {
+      WallOff(x, y);
+
+      var (dx, dy) = heading.Delta();
+      if (!CanEnter(x + dx, y + dy))
+      {
+        heading = turnLeft ? heading.TurnLeft() : heading.TurnRight();
+        (dx, dy) = heading.Delta();
+        if (!CanEnter(x + dx, y + dy))
+          break;
+      }
+
+      Util.SetDoor(lvl, new(x, y, heading), Edge.StoneDoor);
+
+      x += dx;
+      y += dy;
+      visited.Add((x, y));
+      path.Add((x, y));
+    }
+
+    return path;
+
+    bool CanEnter(int nx, int ny) => room.Floors.ContainsKey((nx, ny)) && !visited.Contains((nx, ny));
+    void WallOff(int wx, int wy)
+    {
+      Tile tile = lvl.TileAt(wx, wy);
+      lvl.SetTile(wx, wy, tile with
+      {
+        EdgeN = tile.EdgeN == Edge.StoneDoor ? tile.EdgeN : Edge.Wall,
+        EdgeS = tile.EdgeS == Edge.StoneDoor ? tile.EdgeS : Edge.Wall,
+        EdgeE = tile.EdgeE == Edge.StoneDoor ? tile.EdgeE : Edge.Wall,
+        EdgeW = tile.EdgeW == Edge.StoneDoor ? tile.EdgeW : Edge.Wall
+      });
+    }
   }
 
   static void CreateCharnelHouse(DungeonLevel lvl, int levelNum, Room room, Rng rng)
