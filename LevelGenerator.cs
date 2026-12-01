@@ -136,6 +136,10 @@ class LevelGenerator
           }
           (arrivalStairsX, arrivalStairsY) = SetMoatedStairs(lvl, 0, rooms, moatCandidates, gs, rng);
           break;
+        case 3:
+          (arrivalStairsX, arrivalStairsY) = SetStairs(lvl, arrivalStairsX, arrivalStairsY, rng);
+          SetStairGuardian(lvl, ln, arrivalStairsX, arrivalStairsY, gs, rng);
+          break;
         default:
           (arrivalStairsX, arrivalStairsY) = SetStairs(lvl, arrivalStairsX, arrivalStairsY, rng);
           break;
@@ -993,6 +997,27 @@ class LevelGenerator
     lvl.SetTile(stairsX, stairsY, tile with { Feature = Feature.StairsDown });
 
     return (stairsX, stairsY);
+  }
+
+  static void SetStairGuardian(DungeonLevel lvl, int levelNum, int x, int y, GameState gs, Rng rng)
+  {
+    // Need to finish this once I've filled out the rest of the bestiary
+    Monsters m = levelNum switch
+    {
+      0 or 1 => Monsters.BlackWidow,
+      2 or 3 => Monsters.Swordsman,
+      _ => Monsters.Swordsman
+    };
+
+    Tile tile = lvl.TileAt(x, y);
+    lvl.SetTile(x, y, tile with { Feature = Feature.StairGuardian });
+
+    Monster monster = MonsterCatalog.Get(m, rng);
+    int bonusHP = int.Max(10, monster.HP / 4);
+    string desc = $"{monster.Name.IndefArticle().Capitalize()} guards the stairs to the next level!";
+    StairGuardianFact fact = new(X:x, Y:y, Level:levelNum, Monster:m, BonusHP:bonusHP, Desc:desc);
+    
+    gs.FactDb[fact.Key] = fact;
   }
 
   static void MakeDarkArea(DungeonLevel lvl, int x, int y, int range)
