@@ -145,6 +145,9 @@ class LevelGenerator
           break;
       }
      
+      if (rooms.Count > 0)
+        AddSpecialRooms(lvl, ln, rooms, gs, rng);
+
       levels.Add(lvl);
     }
 
@@ -765,7 +768,44 @@ class LevelGenerator
     bool ValidDir(int x, int y, Tile tile, Dir dir) => tile.EdgeForDir(dir) is Edge.Open or Edge.Wall && !roomSqs.Contains((x, y));
   }
 
-  static (int, int) SetMoatedStairs(DungeonLevel lvl, int levelNum, List<Room> rooms, List<(Room, int)> moatCandidate,  GameState gs, Rng rng)
+  static void AddSpecialRooms(DungeonLevel lvl, int levelNum, List<Room> rooms, GameState gs, Rng rng)
+  {
+    int roomId = rng.Next(rooms.Count);
+    var room = rooms[roomId];
+    rooms.RemoveAt(roomId);
+
+   CreateCharnelHouse(lvl, levelNum, room, rng);
+  }
+
+  static void CreateCharnelHouse(DungeonLevel lvl, int levelNum, Room room, Rng rng)
+  {
+     // Add a charnel house
+    foreach ((int x, int y) in room.Floors.Keys)
+    {
+      (Monsters m, int count) = PickUndead(levelNum, rng);
+      lvl.Encounters[(x, y)] = [ new(m, count, 10) ];      
+    }
+
+    foreach (var exit in room.Exits)
+    {
+      lvl.Messages[(exit.X, exit.Y)] = "You have entered a charnel house!";
+    }
+
+    static (Monsters, int) PickUndead(int levelNum, Rng rng)
+    {
+      // this will need to be expanded once I've filled out the bestiary
+      if (levelNum == 0 || levelNum == 1)
+      {
+        return (Monsters.Skeleton, 20);
+      }
+      else
+      {
+        return rng.NextDouble() <= 0.5 ? (Monsters.Skeleton, 40) : (Monsters.Zombie, 20);
+      }
+    }
+  }
+
+  static (int, int) SetMoatedStairs(DungeonLevel lvl, int levelNum, List<Room> rooms, List<(Room, int)> moatCandidate, GameState gs, Rng rng)
   {
     var (moatRoom, roomId) = moatCandidate[rng.Next(moatCandidate.Count)];
     int cornerX = int.MaxValue, cornerY = int.MaxValue;
@@ -787,6 +827,7 @@ class LevelGenerator
     }
     int stairsX = cornerX + 1;
     int stairsY = cornerY + 1;
+
     for (int x = 0; x <= 2; x++)
     {
       for (int y = 0; y <= 2; y++)
@@ -840,9 +881,6 @@ class LevelGenerator
     Dictionary<int, int> roomSqs = [];
     for (int j = 0; j < rooms.Count; j++)
     {
-      // We only care about rooms with one exit that we can lock up
-      if (rooms[j].Exits.Count != 1)
-        continue;
       foreach (var (loc, _) in rooms[j].Floors.Where(sq => sq.Value.Feature == Feature.None))
       {
         roomSqs[loc.Y * DungeonLevel.MAP_SIZE + loc.X] = j;
@@ -862,6 +900,8 @@ class LevelGenerator
     var idolSq = distantSqs[rng.Next(distantSqs.Count)];
     int idolX = idolSq % DungeonLevel.MAP_SIZE;
     int idolY = idolSq / DungeonLevel.MAP_SIZE;
+    int roomId = roomSqs[idolSq];
+    rooms.RemoveAt(roomId);
 
     Tile tile = lvl.TileAt(idolX, idolY);
     lvl.SetTile(idolX, idolY, tile with { Feature = Feature.Statue });
@@ -965,6 +1005,8 @@ class LevelGenerator
     // replace doors with illusory walls, etc
     Room leverRoom = rooms[roomSqs[leverSq]];
     ComplicateRoom(lvl, leverRoom, rng);
+
+    rooms.RemoveAt(roomId);
 
     return (stairsX, stairsY);
   }
