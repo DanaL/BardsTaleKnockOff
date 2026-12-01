@@ -991,7 +991,7 @@ class LevelGenerator
 
     // Now place the lever
     foreach (var (X, Y) in portcullisRoom.Floors.Keys)
-      roomSqs.Remove(Y * DungeonLevel.MAP_SIZE + Y);
+      roomSqs.Remove(Y * DungeonLevel.MAP_SIZE + X);
     int leverSq = roomSqs.Keys.ElementAt(rng.Next(roomSqs.Count));
     int leverX = leverSq % DungeonLevel.MAP_SIZE;
     int leverY = leverSq / DungeonLevel.MAP_SIZE;
