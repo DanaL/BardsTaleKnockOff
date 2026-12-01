@@ -63,7 +63,7 @@ class DisjointSet
 
 class LevelGenerator
 {
-  const int NUM_LEVELS = 4;
+  const int NUM_LEVELS = 10;
   const int MATRIX_SIZE = DungeonLevel.MAP_SIZE * DungeonLevel.MAP_SIZE;
 
   public static void GenMainDungeon(GameState gs, Rng rng)
@@ -119,26 +119,28 @@ class LevelGenerator
       Tile tile = lvl.TileAt(arrivalStairsX, arrivalStairsY);
       lvl.SetTile(arrivalStairsX, arrivalStairsY, tile with { Feature = upStairs });
 
-      //(arrivalStairsX, arrivalStairsY) = SetGatedStairs(lvl, 0, 0, rooms, gs, rng);
-      //(arrivalStairsX, arrivalStairsY) = SetIdolPuzzle(lvl, 0, 0, 0, rooms, gs, rng);
-      // StairGuardian()
-      List<(Room, int)> moatCandidates = [];
-      for (int j = 0; j < rooms.Count; j++)
+      switch (rng.Next(10))
       {
-        if (rooms[j].H >= 3 && rooms[j].W >= 3)
-          moatCandidates.Add((rooms[j], j));
+        case 0:
+          (arrivalStairsX, arrivalStairsY) = SetGatedStairs(lvl, ln, arrivalStairsX, arrivalStairsY, rooms, gs, rng);
+          break;          
+        case 1:
+          (arrivalStairsX, arrivalStairsY) = SetIdolPuzzle(lvl, 0, 0, 0, rooms, gs, rng);
+          break;
+        case 2:
+          List<(Room, int)> moatCandidates = [];
+          for (int j = 0; j < rooms.Count; j++)
+          {
+            if (rooms[j].H >= 3 && rooms[j].W >= 3)
+              moatCandidates.Add((rooms[j], j));
+          }
+          (arrivalStairsX, arrivalStairsY) = SetMoatedStairs(lvl, 0, rooms, moatCandidates, gs, rng);
+          break;
+        default:
+          (arrivalStairsX, arrivalStairsY) = SetStairs(lvl, arrivalStairsX, arrivalStairsY, rng);
+          break;
       }
-
-      // Add the stairs to the next level
-      if (moatCandidates.Count > 0 && ln == 0)
-        //(arrivalStairsX, arrivalStairsY) = SetGatedStairs(lvl, 0, 0, rooms, gs, rng);
-        (arrivalStairsX, arrivalStairsY) = SetMoatedStairs(lvl, 0, rooms, moatCandidates, gs, rng);
-        //(arrivalStairsX, arrivalStairsY) = SetIdolPuzzle(lvl, 0, 0, 0, rooms, gs, rng);
-      else if (ln < NUM_LEVELS - 1)
-      {          
-        (arrivalStairsX, arrivalStairsY) = SetStairs(lvl, arrivalStairsX, arrivalStairsY, rng);
-      }
-
+     
       levels.Add(lvl);
     }
 
