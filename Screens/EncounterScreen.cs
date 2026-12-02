@@ -97,7 +97,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       switch (key.scancode)
       {
         case ATTACK_KEY:
-          if (_battle.Foes.Count == 1 && _battle.Foes[0].Distance == 10)
+          if (_battle.Foes.Count(f => f.Distance == 10) == 1 && _battle.Foes[0].Distance == 10)
           {
             _choices.Add(new(_slot, BattleAction.MeleeAttack, 0, PartySlot.None, null, -1, null));
             next = true;
