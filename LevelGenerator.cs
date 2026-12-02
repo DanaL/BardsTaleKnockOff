@@ -781,17 +781,16 @@ class LevelGenerator
       if (rng.Next(2) == 0)
         CreateCharnelHouse(lvl, levelNum, room, rng);
       else
-        SpiralTrickRoom(lvl, levelNum, rooms, gs, rng);
-    }
-    
+        SpiralTrickRoom(lvl, rooms, rng);
+    }    
   }
 
-  static void SpiralTrickRoom(DungeonLevel lvl, int levelNum, List<Room> rooms, GameState gs, Rng rng)
+  static void SpiralTrickRoom(DungeonLevel lvl, List<Room> rooms, Rng rng)
   {
     List<int> roomIds = [];
     for (int j = 0; j < rooms.Count; j++)
     {
-      if (HasSingleCornerExit(rooms[j]))
+      if (rooms[j].Floors.Count >= 4 && HasSingleCornerExit(rooms[j]))
         roomIds.Add(j);
     }
 
@@ -804,7 +803,24 @@ class LevelGenerator
 
     var path = MakeSpiralPath(lvl, room);
 
-    Console.WriteLine();
+    if (room.Floors.Count == 4)
+    {
+      // If there are only 4 floor sqs, the teleporter needs to be
+      // in the 3rd chamber
+      Tile tile = lvl.TileAt(path[2].X, path[2].Y);
+      lvl.SetTile(path[2].X, path[2].Y, tile with { Feature = Feature.Teleporter});
+      lvl.Teleporters[path[2]] = path[1];
+    }
+    else
+    {
+      int d = rng.Next(1, path.Count - 3);
+      int t = rng.Next(d + 1, path.Count - 1);      
+      lvl.Teleporters[path[t]] = path[d];
+    }
+    
+    (int tx, int ty) = path.Last();
+    Tile treasure = lvl.TileAt(tx, ty);
+    lvl.SetTile(tx, ty, treasure with { Feature = Feature.Treasure });
 
     static bool HasSingleCornerExit(Room room)
     {

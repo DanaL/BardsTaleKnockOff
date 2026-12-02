@@ -40,8 +40,8 @@ static class EdgeExt
 // the square (e.g. a tree). Unlike edges, these belong to the square itself.
 enum Feature : byte { None, Burgemeester, Encounter, Guild, House, Pillar, Lever, MoatLever, Shop, Shrine, SpecialEncounter, 
                       Special1, Special2, Special3, Special4, Special5, Special6, Special7, Special8, Spinner, StairGuardian, 
-                      StairsUp, StairsDown, Statue, TaintedShrine, Tavern, Teleporter, Temple, TrainingHall, Trap_Blades, 
-                      Trap_Dart, Trap_PoisonedNeedles, Tree, Water }
+                      StairsUp, StairsDown, Statue, TaintedShrine, Tavern, Teleporter, Temple, TrainingHall, Trap_Blades, Trap_Dart, 
+                      Trap_PoisonedNeedles, Treasure, Tree, Water }
 
 static class FeatureExt
 {
