@@ -82,7 +82,8 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
 enum Monsters
 {
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
-  Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, OrcChieftain, GreaterOoze, Wight, Ghoul
+  Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, OrcChieftain, GreaterOoze, Assassin, Werewolf, 
+  Wight, Ghoul
 }
 
 class MonsterCatalog
@@ -112,6 +113,8 @@ class MonsterCatalog
     Monsters.Sorcerer0 => new Monster("Sorcerer", 7, rng.Next(1, 10), 16, 3, 12, 768, rng.Next(100, 161), MonsterScript.Sorcerer0, "attacks", "magicuser_purple.png", MonsterFlag.Ranged, 3),
     Monsters.OrcChieftain => new Monster("Orc Chieftain", 4, rng.Next(15, 25), 16, 5, 20, 512, rng.Next(100, 201), MonsterScript.Melee, "attacks", "orc.png", MonsterFlag.None, 3),
     Monsters.GreaterOoze => new Monster("Greater Ooze", 6, rng.Next(20, 30), 16, 5, 15, 512, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.Corrosion, 3),
+    Monsters.Assassin => new Monster("Assassin", 4, rng.Next(2, 17), 14, 4, 16, 1024, rng.Next(100, 121), MonsterScript.Melee, "slashes at", "barbarian.png", MonsterFlag.None, 4),
+    Monsters.Werewolf => new Monster("Werewolf", 5, rng.Next(4, 20), 14, 5, 20, 1024, rng.Next(20, 81), MonsterScript.Melee, "bites", "canine.png", MonsterFlag.None, 4),
     Monsters.Wight => new Monster("Wight", 4, rng.Next(6, 22), 14, 5, 20, 1024, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 4),
     Monsters.Ghoul => new Monster("Ghoul", 1, rng.Next(2, 33), 12, 9, 36, 2304, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 5),
     _ => throw new Exception($"Unknown monster id {id}")  
