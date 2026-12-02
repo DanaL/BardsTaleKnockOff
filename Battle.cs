@@ -464,8 +464,8 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     MonsterSpell.ArcFire1 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 3) : () => { },
     MonsterSpell.Invisibility => () => MonsterCastInvisibility(m),
     MonsterSpell.FreezeFoes => () => MonsterCastFreezeFoes(m, targets),
-    MonsterSpell.WitherStrike => () => MonsterCastWitherStrike(m, MPickTarget(targets)),
-    MonsterSpell.Zap => () => MonsterCastZap(m, MPickTarget(targets)),
+    MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MPickTarget(targets)) : () => {},
+    MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MPickTarget(targets)) : () => {},
     _ => () => { },
   };
 
