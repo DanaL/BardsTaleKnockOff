@@ -132,40 +132,40 @@ static class Util
       (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.Slime, 8), (Monsters.AcidicSlime, 6),
       (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
     /* Level 3 */ 
-    [ (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8),
+    [ (Monsters.Orc, 8), (Monsters.Skeleton, 4), (Monsters.FeralDog, 8), (Monsters.Sorcerer0, 4),
       (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Spider, 4), (Monsters.Nomad, 4),
       (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), 
       (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4) ],
     /* Level 4 */ 
-    [ (Monsters.Orc, 8), (Monsters.Skeleton, 4),
+    [ (Monsters.Orc, 8), (Monsters.Skeleton, 4),  (Monsters.Sorcerer0, 4),
       (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), 
       (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4),
       (Monsters.Wight, 4) ],
     /* Level 5 */ 
-    [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+    [ (Monsters.Orc, 8), (Monsters.Sorcerer0, 4), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), 
+      (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
     /* Level 6 */ 
-    [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+    [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
     /* Level 7 */ 
-    [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+    [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
     /* Level 8 */ 
-     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
     /* Level 9 */ 
-     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
     /* Level 10 */ 
-     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
+     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
-      (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],
-    
+      (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4) ],    
     ],
   };
   

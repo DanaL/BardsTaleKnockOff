@@ -14,7 +14,7 @@ namespace BardsTaleKnockOff;
 // Use Item not implemented yet...
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
                     Pass, ShootBow, SpecialMonsterAbility, UseItem }
-enum MonsterSpell { ArcFire0, ArcFire1, FreezeFoes, Invisibility, WitherStrike, Zap }
+enum MonsterSpell { ArcFire0, ArcFire1, FreezeFoes, Invisibility, MindJab, PhaseBlur, WitherStrike, Zap }
 
 record struct BattleChoice(PartySlot PartySlot, BattleAction Action, int Group, PartySlot TargetPartySlot, 
                               SpellInfo? Spell, int InvIdx, MonsterSpell? HirelingSpell);
@@ -454,6 +454,12 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (rng.Next(5) == 0)
           opts.Add(MonsterSpell.WitherStrike);
         break;
+      case MonsterScript.Sorcerer0:
+        opts.Add(MonsterSpell.MindJab);
+        bool unblurred = Foes.SelectMany(g => g.Monsters).Any(m => !m.Buffs.Any(b => b.Buff == Buff.PhaseBlur));
+        if (unblurred)
+          opts.Add(MonsterSpell.PhaseBlur);
+        break;
     }
 
     return opts;
@@ -464,12 +470,57 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   {
     MonsterSpell.ArcFire0 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 1) : () => { },
     MonsterSpell.ArcFire1 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 3) : () => { },
+    MonsterSpell.MindJab => targets.Count > 0 ? () => MonsterCastMindJab(m, MPickTarget(targets)) : () => { },
     MonsterSpell.Invisibility => () => MonsterCastInvisibility(m),
     MonsterSpell.FreezeFoes => () => MonsterCastFreezeFoes(m, targets),
+    MonsterSpell.PhaseBlur => () => MonsterCastPhaseBlur(m),
     MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MPickTarget(targets)) : () => {},
     MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MPickTarget(targets)) : () => {},
     _ => () => { },
   };
+  
+  void MonsterCastPhaseBlur(Monster m)
+  {
+    List<IBeing> allies = FindMonsterAllies(m, g => g.Monsters.Count > 0 && !g.Monsters[0].Buffs.Any(b => b.Buff == Buff.PhaseBlur));    
+    if (allies.Count > 0)
+    {
+      foreach (IBeing target in allies)
+        target.Buffs.Add(new TempBuff(Buff.PhaseBlur, ulong.MaxValue, true));
+
+      if (allies[0] is Character)
+      {
+        Messages.Enqueue($"{m.FullName.Capitalize()} casts Phase Blur on the party!");
+      }
+      else
+      {
+        string s = $"{m.FullName.Capitalize()} casts Phase Blur on ";
+        string n = allies[0].FullName;
+        s += allies.Count > 1 ? $"{n.Pluralize()}!" : $"n!";
+        Messages.Enqueue(s);  
+      }
+    }
+    else
+    {
+      Messages.Enqueue($"{m.FullName.Capitalize()} casts Phase Blur but it fizzes.");
+    }
+
+
+  }
+
+  List<IBeing> FindMonsterAllies(Monster m, Func<MonsterGroup, bool> filter)
+  {
+    if (gs.Party.Special == m)
+      return [.. gs.Party.ActiveMembers()];
+
+    List<MonsterGroup> options = [.. Foes.Where(g => g.Monsters.Count > 0 && filter(g))];
+    if (options.Count > 0)
+    {
+      var group = options[rng.Next(options.Count)];
+      return [.. group.Monsters];
+    }
+    
+    return [];
+  }
 
   void MonsterCastInvisibility(Monster m)
   {
@@ -542,6 +593,14 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     string s = target.ReceiveDmg(dmg);
     if (s != "")
       Messages.Enqueue(s);
+  }
+
+  void MonsterCastMindJab(Monster m, IBeing target)
+  {
+    int dmg = rng.Next(1, 5) + rng.Next(1, 5) + rng.Next(1, 5);
+    
+    string msg = $"{m.FullName.Capitalize() } casts Mind Jab on {target.FullName}";
+    ResolveMonsterDmgSpell(m, target, msg, dmg);
   }
 
   void MonsterCastArcFire(Monster m, IBeing target, int level)
