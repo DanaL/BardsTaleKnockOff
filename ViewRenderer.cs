@@ -460,7 +460,7 @@ unsafe class ViewRenderer(SDL_Renderer* renderer, string assetDir)
 
     FillRect(ground, originX, originY + (int)CenterY, ViewW, ViewH - (int)CenterY);
 
-    if (!gs.DayTime && !gs.Sunset && !gs.Sunset)
+    if (gs.CurrRegion == "town" && !gs.DayTime && !gs.Sunset && !gs.Sunset)
       DrawStars(gs);
   }
 
