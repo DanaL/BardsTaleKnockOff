@@ -761,15 +761,15 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
 
   int EncounterOdds()
   {
-    int odds = 5;
+    int odds = 7;
 
     if (app.GameState.CurrRegion == "town" && app.GameState.DayTime)
     {
-      odds = 8;
+      odds = 11;
     }
     else if (app.GameState.CurrRegion == "town" && !app.GameState.DayTime)
     {
-      odds = 6;
+      odds = 8;
     }
 
     if (app.GameState.Party.Buffs.Any(b => b.Buff == Buff.SoftStep))
