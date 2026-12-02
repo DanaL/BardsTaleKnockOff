@@ -1211,6 +1211,7 @@ class LevelGenerator
     {
       0 or 1 => Monsters.BlackWidow,
       2 or 3 => Monsters.Swordsman,
+      4 => rng.Next(2) == 0 ? Monsters.Spinner : Monsters.Ghoul,
       _ => Monsters.Swordsman
     };
 
