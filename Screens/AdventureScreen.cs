@@ -336,6 +336,9 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
         string taintedShrineTxt = "A small shrine has been built here. Approach it?";
         app.Screens.Push(new ConfirmScreen(app, taintedShrineTxt, VisitTaintedShrine));
         break;
+      case Feature.Treasure:
+        FoundTreasure();
+        break;
       default:
         if (IsEncounter())
           SetUpEncounter();
@@ -389,6 +392,25 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       }
 
       GS.FactDb[flagKey] = new TemporaryDungeonStateFact(GS.X, GS.Y, GS.CurrLevel, GS.CurrRegion);
+    }
+  }
+
+  void FoundTreasure()
+  {
+    int items = 2;
+    int gold = 100;
+    for (int j = 0; j < GS.CurrLevel + 1; j++)
+      gold += app.Rng.Next(100, 201);
+
+    TreasureChestScreen scr = new(app, gold, items, 0) { OnLoot = Looted };
+    app.Screens.Push(scr);
+
+    void Looted()
+    {
+      Tile tile = app.GameState.CurrMap.TileAt(app.GameState.X, app.GameState.Y);
+      app.GameState.CurrMap.SetTile(app.GameState.X, app.GameState.Y, tile with { Feature = Feature.None });
+      string savePath = Serialize.LevelPath(app.CampaignName, app.GameState.CurrLevel);
+      MapDiskUtils.Save(app.GameState.CurrMap, savePath);
     }
   }
 
