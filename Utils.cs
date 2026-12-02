@@ -250,7 +250,7 @@ static class StringUtils
     else if (s.EndsWith("lf"))
       return s[..^1] + "ves";
     else if (s.EndsWith("man"))
-      return s[..^1] + "en";
+      return s[..^2] + "en";
     else if (s.EndsWith('s') || s.EndsWith('x') || s.EndsWith("ch"))
       return s + "es";
     else
