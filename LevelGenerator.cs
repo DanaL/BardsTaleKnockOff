@@ -814,7 +814,9 @@ class LevelGenerator
     else
     {
       int d = rng.Next(1, path.Count - 3);
-      int t = rng.Next(d + 1, path.Count - 1);      
+      int t = rng.Next(d + 1, path.Count - 1);
+      Tile tile = lvl.TileAt(path[t].X, path[t].Y);
+      lvl.SetTile(path[t].X, path[t].Y, tile with { Feature = Feature.Teleporter});
       lvl.Teleporters[path[t]] = path[d];
     }
     
