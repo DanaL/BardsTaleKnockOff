@@ -300,6 +300,29 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
           app.Screens.Push(es);
         }
         break;
+      case Feature.BossEncounter:
+        if (GS.CurrMap.Encounters.TryGetValue((GS.X, GS.Y), out var boss))
+        {
+          List<MonsterGroup> foes = [];
+          foreach (var e in boss)
+          {
+            foes.Add(e.ToMonsterGroup(app.Rng));
+          }
+
+          int gold = 500;
+          for (int j = 0; j < GS.CurrLevel + 1; j++)
+            gold += app.Rng.Next(250, 501);
+
+          var itemTable = Util.ItemTable[GS.CurrRegion][GS.CurrLevel];
+          var goodItemTable = Util.GoodItemTable[GS.CurrRegion][GS.CurrLevel];
+          List<int> items = [ itemTable[app.Rng.Next(itemTable.Count)], goodItemTable[app.Rng.Next(goodItemTable.Count)] ];
+          BattleRewards rewords = new(gold, items);
+          var bs = new BattleScreen(app, foes, false) { Rewards = rewords };
+          var rl = GS.CurrMap.RetreatLocation(GS.X, GS.Y, app.Rng);
+          EncounterScreen es = new(app, foes) { RetreatLoc = rl };
+          app.Screens.Push(es);
+        }
+        break;
       case Feature.Lever:
         app.Screens.Push(new ConfirmScreen(app, "You find a lever! Pull it?", PullGateLever) { Image = "lever.png" });
         if (IsEncounter())
@@ -361,10 +384,10 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
   {
     var monsters = Encounters.Generate(GS, app.Rng);
 
-    // monsters = [
-    //   new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.Goblin, app.Rng), MonsterCatalog.Get(Monsters.Goblin, app.Rng)], Distance = 10},
+    monsters = [
+       new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.Ghoul, app.Rng), MonsterCatalog.Get(Monsters.Ghoul, app.Rng)], Distance = 10},
     //   new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.Skeleton, app.Rng), MonsterCatalog.Get(Monsters.Skeleton, app.Rng)], Distance = 70},
-    // ];
+    ];
 
     IScreen scr;
     if (monsters.Count == 1 && monsters[0].Count == 1 && app.Rng.Next(3) == 0)
@@ -492,7 +515,7 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     Item prize = ItemCatalog.Item(battleFact.ItemId);
     BattleScreen bs = new(app, [new() { Monsters = monsters, Distance = 10 }], false) 
     { 
-      ItemDrop = battleFact.ItemId, 
+      Rewards = new(0, [battleFact.ItemId]),
       VictoryMessage = $"You find {prize.Name.IndefArticle()}",
       VictoryHandler = () =>
       {

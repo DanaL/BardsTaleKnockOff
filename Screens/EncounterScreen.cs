@@ -20,7 +20,9 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   // if the player flees some special encounters, like a guarded door, we
   // might want to move them to a different location
   public (int X, int Y, Dir Dir) RetreatLoc = (-1, -1, Dir.None); 
-  public int ItemDrop { get; set; } = -1;
+  // Fixed rewards for special battles (quest drops, bosses, etc). If set,
+  // they replace the normal gold/treasure chest rewards.
+  public BattleRewards? Rewards { get; set; } = null;
 
   // A message to be written after the player wins the fight
   public string VictoryMessage { get; set; } = "";
@@ -364,51 +366,17 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       gold = (int)(gold * scale);
     }
 
-    if (ItemDrop != -1)
-    {      
-      int xpPerChar = int.Max(xp / _app.GameState.Party.Alive, 1);
-
-      for (int j = 0; j < Party.MAX_PARTY_SIZE; j++)
-      {
-        if (_app.GameState.Party.Members[j] is Character c && !c.Incapacitated)
-        {
-          c.XP += xpPerChar;
-        }
-      }
-
-      _app.GameState.Say("You emerge victorious from battle!");
-      _app.GameState.Say("");
-      _app.GameState.Say($"Each survivor receives {xpPerChar} XP!");
-      _app.GameState.Say("");
-
-      string s = _app.GameState.Party.GiveItem(ItemDrop, _app.Rng);
-      _app.GameState.Say(s);
-
-      _image = "treasure.png";
-      _caption = "Victory!";
+    if (Rewards is BattleRewards rewards)
+    {
+      ShareSpoils(xp, rewards.Gold);
+      if (rewards.Items.Count > 0)
+        _app.GameState.Say("");
+      foreach (int itemId in rewards.Items)
+        _app.GameState.Say(_app.GameState.Party.GiveItem(itemId, _app.Rng));
     }
     else if (_app.GameState.CurrRegion == "town" || _app.Rng.Next(8) == 0)
-    {        
-      // If gold given is less than the # of alive characters, I'm giving a
-      // little extra gold but who cares...
-      int goldPerChar = int.Max(gold / _app.GameState.Party.Alive, 1);
-      int xpPerChar = int.Max(xp / _app.GameState.Party.Alive, 1);
-
-      for (int j = 0; j < Party.MAX_PARTY_SIZE; j++)
-      {
-        if (_app.GameState.Party.Members[j] is Character c && !c.Incapacitated)
-        {
-          c.XP += xpPerChar;
-          c.Gold += goldPerChar;
-        }
-      }
-
-      _app.GameState.Say("You emerge victorious from battle!");
-      _app.GameState.Say("");
-      string gp = goldPerChar == 1 ? "a single gold piece" : $"{goldPerChar} gold pieces";
-      _app.GameState.Say($"Each survivor receives {xpPerChar} XP and {gp}!");
-      _image = "treasure.png";
-      _caption = "Victory!";
+    {
+      ShareSpoils(xp, int.Max(gold, 1));
     }
     else
     {
@@ -427,6 +395,40 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     {
       _app.GameState.CurrMap.SetTile(_app.GameState.X, _app.GameState.Y, tile with { Feature = Feature.None });
     }
+  }
+
+  // Split XP and gold among the surviving characters and announce it.
+  void ShareSpoils(int xp, int gold)
+  {
+    int alive = _app.GameState.Party.Alive;
+    int xpPerChar = int.Max(xp / alive, 1);
+    // If gold given is less than the # of alive characters, I'm giving a
+    // little extra gold but who cares...
+    int goldPerChar = gold > 0 ? int.Max(gold / alive, 1) : 0;
+
+    for (int j = 0; j < Party.MAX_PARTY_SIZE; j++)
+    {
+      if (_app.GameState.Party.Members[j] is Character c && !c.Incapacitated)
+      {
+        c.XP += xpPerChar;
+        c.Gold += goldPerChar;
+      }
+    }
+
+    _app.GameState.Say("You emerge victorious from battle!");
+    _app.GameState.Say("");
+    if (goldPerChar > 0)
+    {
+      string gp = goldPerChar == 1 ? "a single gold piece" : $"{goldPerChar} gold pieces";
+      _app.GameState.Say($"Each survivor receives {xpPerChar} XP and {gp}!");
+    }
+    else
+    {
+      _app.GameState.Say($"Each survivor receives {xpPerChar} XP!");
+    }
+
+    _image = "treasure.png";
+    _caption = "Victory!";
   }
 
   int ItemsFound(int monstersDefeated)

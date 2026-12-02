@@ -770,19 +770,68 @@ class LevelGenerator
 
   static void AddSpecialRooms(DungeonLevel lvl, int levelNum, List<Room> rooms, GameState gs, Rng rng)
   {
-    int roomId = rng.Next(rooms.Count);
-    var room = rooms[roomId];
-    rooms.RemoveAt(roomId);
-
     double count = rng.NextDouble();
     int numRooms = count <= 0.7 ? 1 : 2;
     for (int j = 0; j < numRooms; j++)
     {
-      if (rng.Next(2) == 0)
-        CreateCharnelHouse(lvl, levelNum, room, rng);
-      else
-        SpiralTrickRoom(lvl, rooms, rng);
+      switch (rng.Next(2, 3))
+      {
+        case 0:
+          CreateCharnelHouse(lvl, levelNum, rooms, rng);
+          break;
+        case 1:
+          SpiralTrickRoom(lvl, rooms, rng);
+          break;
+        case 2:
+          GauntletRoom(lvl, levelNum, rooms, rng);
+          break;
+      }        
     }    
+  }
+
+  static void GauntletRoom(DungeonLevel lvl, int levelNum, List<Room> rooms, Rng rng)
+  {
+    List<int> roomIds = [];
+    for (int j = 0; j < rooms.Count; j++)
+    {
+      if (rooms[j].Floors.Count >= 4 && RoomHasSingleCornerExit(rooms[j]))
+        roomIds.Add(j);
+    }
+
+    if (roomIds.Count == 0)
+      return;
+
+    (Monsters m, Monsters boss, string desc) = levelNum switch
+    {
+      0 or 1 => rng.Next(2) == 0 ? (Monsters.Orc, Monsters.OrcChieftain, "You have found an orc barracks.") 
+                                 : (Monsters.Slime, Monsters.GreaterOoze, "A slime pit!"),
+      _ => (Monsters.Ogre, Monsters.Ogre, "You have entered an ogre lair.")
+    };
+
+    int roomId = roomIds[rng.Next(roomIds.Count)];
+    Room room = rooms[roomId];
+    rooms.RemoveAt(roomId);
+    
+    var path = MakeSpiralPath(lvl, room);
+    int count = 5;
+    for (int j = 0; j < path.Count - 1; j++)
+    {
+      (int X, int Y) sq = path[j];    
+      Encounter enc = new(m, count, 10);
+      lvl.Encounters[sq] = [enc];
+      count += 5;
+
+      Tile tile = lvl.TileAt(sq.X, sq.Y);
+      lvl.SetTile(sq.X, sq.Y, tile with { Feature = Feature.Encounter });
+    }
+
+    var finalSq = path.Last();
+    lvl.Encounters[finalSq] = [ new Encounter(m, 10, 10), new Encounter(boss, 1, 10) ];
+    Tile bossTile = lvl.TileAt(finalSq.X, finalSq.Y);
+    lvl.SetTile(finalSq.X, finalSq.Y, bossTile with { Feature = Feature.BossEncounter });
+
+    var firstSq = path[0];
+    lvl.Messages[firstSq] =  desc;
   }
 
   static void SpiralTrickRoom(DungeonLevel lvl, List<Room> rooms, Rng rng)
@@ -790,7 +839,7 @@ class LevelGenerator
     List<int> roomIds = [];
     for (int j = 0; j < rooms.Count; j++)
     {
-      if (rooms[j].Floors.Count >= 4 && HasSingleCornerExit(rooms[j]))
+      if (rooms[j].Floors.Count >= 4 && RoomHasSingleCornerExit(rooms[j]))
         roomIds.Add(j);
     }
 
@@ -822,20 +871,20 @@ class LevelGenerator
     
     (int tx, int ty) = path.Last();
     Tile treasure = lvl.TileAt(tx, ty);
-    lvl.SetTile(tx, ty, treasure with { Feature = Feature.Treasure });
+    lvl.SetTile(tx, ty, treasure with { Feature = Feature.Treasure });    
+  }
 
-    static bool HasSingleCornerExit(Room room)
-    {
-      if (room.Exits.Count != 1)
-        return false;
+  static bool RoomHasSingleCornerExit(Room room)
+  {
+    if (room.Exits.Count != 1)
+      return false;
 
-      var (x, y, _) = room.Exits[0];
-      var sqs = room.Floors.Keys;
-      int minX = sqs.Min(s => s.X), maxX = sqs.Max(s => s.X);
-      int minY = sqs.Min(s => s.Y), maxY = sqs.Max(s => s.Y);
+    var (x, y, _) = room.Exits[0];
+    var sqs = room.Floors.Keys;
+    int minX = sqs.Min(s => s.X), maxX = sqs.Max(s => s.X);
+    int minY = sqs.Min(s => s.Y), maxY = sqs.Max(s => s.Y);
 
-      return (x == minX || x == maxX) && (y == minY || y == maxY);
-    }
+    return (x == minX || x == maxX) && (y == minY || y == maxY);
   }
 
   static List<(int X, int Y)> MakeSpiralPath(DungeonLevel lvl, Room room)
@@ -887,9 +936,13 @@ class LevelGenerator
     }
   }
 
-  static void CreateCharnelHouse(DungeonLevel lvl, int levelNum, Room room, Rng rng)
+  static void CreateCharnelHouse(DungeonLevel lvl, int levelNum, List<Room> rooms, Rng rng)
   {
-     // Add a charnel house
+    int roomId = rng.Next(rooms.Count);
+    var room = rooms[roomId];
+    rooms.RemoveAt(roomId);
+
+    // Add a charnel house
     foreach ((int x, int y) in room.Floors.Keys)
     {
       (Monsters m, int count) = PickUndead(levelNum, rng);
@@ -903,15 +956,15 @@ class LevelGenerator
 
     static (Monsters, int) PickUndead(int levelNum, Rng rng)
     {
-      // this will need to be expanded once I've filled out the bestiary
-      if (levelNum == 0 || levelNum == 1)
+      List<(Monsters, int)> options = levelNum switch
       {
-        return (Monsters.Skeleton, 20);
-      }
-      else
-      {
-        return rng.NextDouble() <= 0.5 ? (Monsters.Skeleton, 40) : (Monsters.Zombie, 20);
-      }
+        0 or 1 => [(Monsters.Skeleton, 20)],
+        2 or 3 => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20)],
+        4 or 5 => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10)],
+        _ => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10), (Monsters.Ghoul, 8)]
+      };
+      
+      return options[rng.Next(options.Count)];
     }
   }
 

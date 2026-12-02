@@ -36,17 +36,6 @@ class TreasureChestScreen : IScreen
   // I'll find a use for it in the main dungeon
   public Action? OnLoot { get; set; } = null;
 
-  static readonly Dictionary<string, List<List<int>>> _tables = new()
-  {
-    [ "wiztower" ] = [[ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW ]],
-    [ "dungeon" ] = [
-        /* level 1 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 2 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 3 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 4 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ]
-    ]
-  };
-
   public TreasureChestScreen(App app, int gold, int items, int xp)
   {
     _app = app;
@@ -172,7 +161,7 @@ class TreasureChestScreen : IScreen
     {
       for (int j = 0; j < _items; j++)
       {
-        var table = _tables[_app.GameState.CurrRegion][_app.GameState.CurrLevel];
+        var table = Util.ItemTable[_app.GameState.CurrRegion][_app.GameState.CurrLevel];
         int itemId = table[_app.Rng.Next(table.Count)];
         s = _app.GameState.Party.GiveItem(itemId, _app.Rng);
         if (s != "")

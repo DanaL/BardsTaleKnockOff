@@ -16,15 +16,10 @@ using static SDL.SDL3_ttf;
 
 namespace BardsTaleKnockOff;
 
-// The program is a stack of screens (see Screens/). The main loop below
-// never changes: it hands each keyboard event to the screen on top, then
-// draws, until there are no screens left.
 unsafe class Program
 {
-  // The screen is GameUI.ScreenW x ScreenH logical pixels, scaled up to the
-  // window by a whole-number factor, which keeps the pixel art crisp. The
-  // starting window takes up about this fraction of the display, so it grows
-  // on high-resolution monitors.
+  // Screen is GameUI.ScreenW x ScreenH logical pixels, scaled up to the
+  // window by a whole-number factor.
   const double WindowFraction = 0.75;
 
   static int Main()
@@ -40,8 +35,6 @@ unsafe class Program
       SDL_Quit();
       return 1;
     }
-
-    //LevelGenerator.GenLevel();
     
     // The largest whole-number scale whose window fills no more than
     // WindowFraction of the display, leaving some room for the title bar.
@@ -58,7 +51,6 @@ unsafe class Program
       maxScale = Math.Max(Math.Min(availW / GameUI.ScreenW, availH / GameUI.ScreenH), 1);
     }
 
-    // A size chosen with Ctrl+ / Ctrl- on this computer overrides the guess.
     if (LoadSavedScale() is int saved)
       scale = Math.Clamp(saved, 1, maxScale);
 
@@ -109,12 +101,10 @@ unsafe class Program
     SDL_StopTextInput(window);
 
     var assetDir = Path.Combine(AppContext.BaseDirectory, "assets");
-    var ui = new GameUI(renderer,
-      new ViewRenderer(renderer, assetDir),
-      Path.Combine(assetDir, "m5x7.ttf"));
+    var ui = new GameUI(renderer, new ViewRenderer(renderer, assetDir), Path.Combine(assetDir, "m5x7.ttf"));
 
     int seed = DateTime.UtcNow.GetHashCode();
-    seed = -1827369015;
+    //seed = -1827369015;
     Console.WriteLine(seed);
     
     Rng rng = new(seed);

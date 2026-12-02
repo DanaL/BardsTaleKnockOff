@@ -21,6 +21,8 @@ record struct BattleChoice(PartySlot PartySlot, BattleAction Action, int Group, 
 
 enum RoundResult { Continue, Victory, TPK }
 
+record BattleRewards(int Gold, List<int> Items);
+
 class MonsterGroup
 {
   public int Distance { get; set; }
@@ -592,6 +594,15 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       if (m.HasFlag(MonsterFlag.Corrosion) && target is Character c)
       {
         CheckCorrosion(m, c);
+      }
+      if (m.HasFlag(MonsterFlag.Wither) && target.Condition != "OLD")
+      {
+        var save = target.RollSavingThrow(m.Rank, rng);
+        if (save != SaveResult.Success)
+        {
+          Messages.Enqueue($"{target.FullName} is withered!");
+          target.Condition = "OLD";
+        }
       }
     }
     else

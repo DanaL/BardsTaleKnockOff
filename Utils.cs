@@ -79,6 +79,40 @@ static class Util
 
   public static readonly Dir[] Cardinals = [ Dir.North, Dir.South, Dir.East, Dir.West];
   
+  public static readonly Dictionary<string, List<List<int>>> ItemTable = new()
+  {
+    [ "wiztower" ] = [[ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW ]],
+    [ "dungeon" ] = [
+        /* level 1 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 2 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 3 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 4 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 5 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 6 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 7 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 8 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 9 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
+        /* level 10 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ]
+    ]
+  };
+
+  public static readonly Dictionary<string, List<List<int>>> GoodItemTable = new()
+  {
+    [ "wiztower" ] = [[ ItemCatalog.WARAXE, ItemCatalog.HALBERD ]],
+    [ "dungeon" ] = [
+        /* level 1 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 2 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 3 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 4 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 5 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 6 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 7 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 8 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 9 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 10 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+    ]
+  };
+
   public static readonly Dictionary<string, List<List<(Monsters, int)>>> MonsterTable = new()
   {
     ["town"] =[ [ (Monsters.Goblin, 8), (Monsters.Orc, 8), (Monsters.Skeleton, 4), 
