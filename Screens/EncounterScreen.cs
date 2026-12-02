@@ -653,6 +653,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     else
     {
       _pendingAction = BattleAction.ShootBow;
+      _chosenInvIdx = invIdx;
 
       ChooseMonsterGroupScreen chooseGroupScr = new(_app, c, 90, _battle.Foes, this)
       { 
