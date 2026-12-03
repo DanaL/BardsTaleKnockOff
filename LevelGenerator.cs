@@ -803,8 +803,10 @@ class LevelGenerator
 
     (Monsters m, Monsters boss, string desc) = levelNum switch
     {
-      0 or 1 => rng.Next(2) == 0 ? (Monsters.Orc, Monsters.OrcChieftain, "You have found an orc barracks.") 
+      0 => rng.Next(2) == 0 ? (Monsters.Goblin, Monsters.GoblinLord, "You have found a goblin camp.") 
                                  : (Monsters.Slime, Monsters.GreaterOoze, "A slime pit!"),
+      1 => rng.Next(2) == 0 ? (Monsters.Orc, Monsters.OrcChieftain, "You have found an orc barracks.") 
+                                 : (Monsters.Slime, Monsters.GreaterOoze, "A slime pit!"),                                 
       _ => (Monsters.Ogre, Monsters.Ogre, "You have entered an ogre lair.")
     };
 

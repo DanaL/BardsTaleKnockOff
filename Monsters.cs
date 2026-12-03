@@ -83,7 +83,7 @@ enum Monsters
 {
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
   Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, OrcChieftain, GreaterOoze, Assassin, Werewolf, 
-  Wight, Ghoul, Spinner
+  Wight, Bladesman, GoblinLord, Ghoul, Spinner
 }
 
 class MonsterCatalog
@@ -115,6 +115,8 @@ class MonsterCatalog
     Monsters.GreaterOoze => new Monster("Greater Ooze", 6, rng.Next(20, 30), 16, 5, 15, 512, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.Corrosion, 3),
     Monsters.Assassin => new Monster("Assassin", 4, rng.Next(2, 17), 13, 4, 16, 1024, rng.Next(100, 121), MonsterScript.Melee, "slashes at", "barbarian.png", MonsterFlag.None, 4),
     Monsters.Werewolf => new Monster("Werewolf", 5, rng.Next(4, 20), 14, 5, 20, 1024, rng.Next(20, 81), MonsterScript.Melee, "bites", "canine.png", MonsterFlag.None, 4),
+    Monsters.Bladesman => new Monster("Bladesman", 4, rng.Next(12, 28), 14, 6, 24, 1280, rng.Next(100, 181), MonsterScript.Melee, "slashes at", "barbarian.png", MonsterFlag.None, 4),
+    Monsters.GoblinLord => new Monster("Goblin Lord", 3, rng.Next(12, 28), 14, 6, 24, 1280, rng.Next(100, 181), MonsterScript.Melee, "attacks", "goblin.png", MonsterFlag.None, 4),
     Monsters.Wight => new Monster("Wight", 4, rng.Next(6, 22), 14, 5, 20, 1024, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 4),
     Monsters.Spinner => new Monster("Spinner", 4, rng.Next(12, 27), 13, 7, 28, 1792, rng.Next(75, 151), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.Poison, 5),
     Monsters.Ghoul => new Monster("Ghoul", 1, rng.Next(2, 33), 12, 9, 36, 2304, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 6),    
