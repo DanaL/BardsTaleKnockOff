@@ -14,7 +14,8 @@ namespace BardsTaleKnockOff;
 // Use Item not implemented yet...
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
                     Pass, ShootBow, SpecialMonsterAbility, UseItem }
-enum MonsterSpell { ArcFire0, ArcFire1, FreezeFoes, Invisibility, MindJab, PhaseBlur, WitherStrike, Zap }
+enum MonsterSpell { AcidBreath, ArcFire0, ArcFire1, FireBreath, FreezeFoes, Invisibility, LightningBreath, MindJab,
+                      PhaseBlur, PoisonBreath, WitherStrike, Zap }
 
 record struct BattleChoice(PartySlot PartySlot, BattleAction Action, int Group, PartySlot TargetPartySlot, 
                               SpellInfo? Spell, int InvIdx, MonsterSpell? HirelingSpell);
@@ -460,6 +461,10 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (unblurred)
           opts.Add(MonsterSpell.PhaseBlur);
         break;
+      case MonsterScript.Dragon:
+        if (m.HasFlag(MonsterFlag.Fire) && rng.Next(2) == 0)
+          opts.Add(MonsterSpell.FireBreath);
+        break;
     }
 
     return opts;
@@ -476,9 +481,38 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     MonsterSpell.PhaseBlur => () => MonsterCastPhaseBlur(m),
     MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MPickTarget(targets)) : () => {},
     MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MPickTarget(targets)) : () => {},
+    MonsterSpell.FireBreath => () => MonsterBreathesFire(m, targets),
     _ => () => { },
   };
   
+  void MonsterBreathesFire(Monster m, List<IBeing> targets)
+  {
+    Messages.Enqueue($"{m.FullName.Capitalize()} breathes fire!");
+    int dmg = 0;
+    for (int j = 0; j < 18; j++)
+      dmg += rng.Next(1, 5);
+
+    foreach (var target in targets)
+    {
+      var save = target.RollSavingThrow(m.Rank, rng);
+      if (save == SaveResult.Success)
+      {
+        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
+        continue;
+      }
+      
+      if (save == SaveResult.Partial) 
+      {
+        dmg = int.Max(1, dmg / 2);
+      }
+
+      Messages.Enqueue($"{target.FullName.Capitalize()} is burnt for {dmg} hp.");
+      string s = target.ReceiveDmg(dmg);
+      if (s != "")
+        Messages.Enqueue(s);
+    }
+  }
+
   void MonsterCastPhaseBlur(Monster m)
   {
     List<IBeing> allies = FindMonsterAllies(m, g => g.Monsters.Count > 0 && !g.Monsters[0].Buffs.Any(b => b.Buff == Buff.PhaseBlur));    
@@ -503,8 +537,6 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     {
       Messages.Enqueue($"{m.FullName.Capitalize()} casts Phase Blur but it fizzes.");
     }
-
-
   }
 
   List<IBeing> FindMonsterAllies(Monster m, Func<MonsterGroup, bool> filter)

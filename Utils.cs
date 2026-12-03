@@ -20,6 +20,7 @@ record StatusIcons(Flame Light, bool Shoe, bool Eye, Dir Facing, bool Shield, bo
 enum Buff { AirArmour, AreaEnchant, BattleSkill, Compass, Defending, EbenezumEscape, FreezeFoe, MageFlame, LocateTraps, 
             Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, Hiding, Hypnotized, Invisibility, MageGauntlets, 
             PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating }
+enum Element { Fire, Lightning, Poison, Acid }
 
 record struct TempBuff(Buff Buff, ulong ExpiresOn, bool CombatOnly);
 
@@ -166,12 +167,12 @@ static class Util
      [(Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), (Monsters.Werewolf, 4),
-      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8) ],
+      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.RedDragon, 4) ],
     /* Level 10 */ 
      [(Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), (Monsters.Werewolf, 4),
-      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8) ],    
+      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.RedDragon, 4) ],    
     ],
   };
   
