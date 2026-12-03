@@ -20,7 +20,8 @@ record StatusIcons(Flame Light, bool Shoe, bool Eye, Dir Facing, bool Shield, bo
 enum Buff { AirArmour, AreaEnchant, BattleSkill, Compass, Defending, EbenezumEscape, FreezeFoe, MageFlame, LocateTraps, 
             Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, Hiding, Hypnotized, Invisibility, MageGauntlets, 
             PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating }
-enum Element { Fire, Lightning, Poison, Acid }
+
+enum Element { None, Fire, Lightning, Poison, Acid }
 
 record struct TempBuff(Buff Buff, ulong ExpiresOn, bool CombatOnly);
 
@@ -46,7 +47,7 @@ interface IBeing
   string RoleName { get; }
 
   SaveResult RollSavingThrow(int power, Rng rng);
-  string ReceiveDmg(int dmg);
+  string ReceiveDmg(int dmg, Element dmgType = Element.None);
 }
 
 // Facts are saved polymorphically: each subtype needs a [JsonDerivedType]

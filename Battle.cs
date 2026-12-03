@@ -461,8 +461,8 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (unblurred)
           opts.Add(MonsterSpell.PhaseBlur);
         break;
-      case MonsterScript.Dragon:
-        if (m.HasFlag(MonsterFlag.Fire) && rng.Next(2) == 0)
+      case MonsterScript.RedDragon:
+        if (rng.Next(2) == 0)
           opts.Add(MonsterSpell.FireBreath);
         break;
     }

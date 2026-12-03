@@ -194,7 +194,7 @@ class Character : IBeing
 
   public InvSlot?[] Inventory { get; init; } = new InvSlot?[INVENTORY_SLOTS];
 
-  public string ReceiveDmg(int dmg)
+ public string ReceiveDmg(int dmg, Element dmgType)
   {
     HP = int.Max(HP - dmg, 0);
     if (HP < 1)

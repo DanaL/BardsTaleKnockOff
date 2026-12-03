@@ -20,12 +20,10 @@ enum MonsterFlag
   Poison          = 0b0000000000000100,
   Corrosion       = 0b0000000000001000,
   Wither          = 0b0000000000010000,
-  Dragon          = 0b0000000000100000,
-  Fire            = 0b0000000001000000,
-  Lightning       = 0b0000000010000000,
+  Dragon          = 0b0000000000100000
 }
 
-enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Dragon };
+enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, RedDragon };
 
 class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, int xp, int gold, MonsterScript script, string verb, string image, MonsterFlag flags, int rank) : IBeing
 {
@@ -67,7 +65,7 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
       return SaveResult.Success;
   }
 
-  public string ReceiveDmg(int dmg)
+  public string ReceiveDmg(int dmg, Element dmgType)
   {
     HP = int.Max(HP - dmg, 0);
     if (HP < 1)
@@ -123,7 +121,7 @@ class MonsterCatalog
     Monsters.Wight => new Monster("Wight", 4, rng.Next(6, 22), 14, 5, 20, 1024, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 4),
     Monsters.Spinner => new Monster("Spinner", 4, rng.Next(12, 27), 13, 7, 28, 1792, rng.Next(75, 151), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.Poison, 5),
     Monsters.Ghoul => new Monster("Ghoul", 1, rng.Next(2, 33), 12, 9, 36, 2304, rng.Next(50, 121), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead | MonsterFlag.Wither, 6),
-    Monsters.RedDragon => new Monster("Red Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2560, rng.Next(500, 10001), MonsterScript.Dragon, "bites", "dragon.png", MonsterFlag.Dragon | MonsterFlag.Fire, 7),    
+    Monsters.RedDragon => new Monster("Red Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2560, rng.Next(500, 10001), MonsterScript.RedDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7),    
     _ => throw new Exception($"Unknown monster id {id}")  
   };
 }
