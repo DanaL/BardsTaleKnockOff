@@ -49,6 +49,12 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   public Queue<string> Messages { get; } = new();
 
   readonly PriorityQueue<BattleChoice, int> _actions = new();
+
+  // Queue actions so that things that hit multiple targets can be done one
+  // step at a time. This way, if a monster breathes fire on the party, the
+  // Roster display won't be updated all at once before the messages are 
+  // written to the text panel
+  readonly Queue<Action> _pendingSteps = new();
   int _actingGroup = -1;
   int _actingMonster = 0;
 
@@ -56,7 +62,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   int _goldWon = 0;
   int _monstersDefeated = 0;
 
-  public bool RoundOver => _actions.Count == 0 && _actingGroup < 0;
+  public bool RoundOver => _pendingSteps.Count == 0 && _actions.Count == 0 && _actingGroup < 0;
 
   public void StartRound(IEnumerable<BattleChoice> choices, bool partyAdvance)
   {
@@ -123,6 +129,12 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   // whole group has gone, so the indexes into the group stay valid.
   public void ResolveNextAction()
   {
+    if (_pendingSteps.Count > 0)
+    {
+      _pendingSteps.Dequeue()();
+      return;
+    }
+
     if (_actingGroup >= 0)
     {
       MonsterGroup group = Foes[_actingGroup];
@@ -500,122 +512,59 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     _ => () => { },
   };
   
-  void MonsterBreathesPoison(Monster m, List<IBeing> targets)
-  {
-    Messages.Enqueue($"{m.FullName.Capitalize()} breathes poison gas!");
-    int dmg = 0;
-    for (int j = 0; j < 12; j++)
-      dmg += rng.Next(1, 5);
-
-    foreach (var target in targets)
+  void MonsterBreathesPoison(Monster m, List<IBeing> targets) =>
+    BreathWeapon(m, targets, "breathes poison gas", 12, "is suffocated", Element.Poison, target =>
     {
-      var save = target.RollSavingThrow(m.Rank, rng);
-      if (save == SaveResult.Success)
+      if (!target.Incapacitated)
       {
-        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
-        continue;
+        Messages.Enqueue($"{target.FullName.Capitalize()} is poisoned!");
+        target.Condition = "POISONED";
       }
-      
-      if (save == SaveResult.Partial) 
-      {
-        dmg = int.Max(1, dmg / 2);
-      }
+    });
 
-      Messages.Enqueue($"{target.FullName.Capitalize()} is suffocated for {dmg} hp.");
-      string s = target.ReceiveDmg(dmg, Element.Fire);
-      if (s != "")
-        Messages.Enqueue(s);
-
-      Messages.Enqueue($"{target.FullName.Capitalize()} is poisoned!");
-
-      target.Condition = "POISONED";
-    }
-  }
-
-  void MonsterBreathesAcid(Monster m, List<IBeing> targets)
-  {
-    Messages.Enqueue($"{m.FullName.Capitalize()} breathes acid!");
-    int dmg = 0;
-    for (int j = 0; j < 12; j++)
-      dmg += rng.Next(1, 5);
-
-    foreach (var target in targets)
+  void MonsterBreathesAcid(Monster m, List<IBeing> targets) =>
+    BreathWeapon(m, targets, "breathes acid", 12, "is burnt", Element.Acid, target =>
     {
-      var save = target.RollSavingThrow(m.Rank, rng);
-      if (save == SaveResult.Success)
-      {
-        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
-        continue;
-      }
-      
-      if (save == SaveResult.Partial) 
-      {
-        dmg = int.Max(1, dmg / 2);
-      }
-
-      Messages.Enqueue($"{target.FullName.Capitalize()} is burnt for {dmg} hp.");
-      string s = target.ReceiveDmg(dmg, Element.Fire);
-      if (s != "")
-        Messages.Enqueue(s);
-
       if (target is Character c)
         CheckCorrosion(m, c);
-    }
-  }
+    });
 
-  void MonsterBreathesFire(Monster m, List<IBeing> targets)
+  void MonsterBreathesFire(Monster m, List<IBeing> targets) =>
+    BreathWeapon(m, targets, "breathes fire", 18, "is burnt", Element.Fire);
+
+  void MonsterBreathesLightning(Monster m, List<IBeing> targets) =>
+    BreathWeapon(m, targets, "breathes lightning", 18, "is fried", Element.Lightning);
+
+  void BreathWeapon(Monster m, List<IBeing> targets, string breathes, int numD4, string hitVerb,
+                    Element element, Action<IBeing>? afterHit = null)
   {
-    Messages.Enqueue($"{m.FullName.Capitalize()} breathes fire!");
+    Messages.Enqueue($"{m.FullName.Capitalize()} {breathes}!");
     int dmg = 0;
-    for (int j = 0; j < 18; j++)
+    for (int j = 0; j < numD4; j++)
       dmg += rng.Next(1, 5);
 
     foreach (var target in targets)
     {
-      var save = target.RollSavingThrow(m.Rank, rng);
-      if (save == SaveResult.Success)
+      _pendingSteps.Enqueue(() =>
       {
-        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
-        continue;
-      }
-      
-      if (save == SaveResult.Partial) 
-      {
-        dmg = int.Max(1, dmg / 2);
-      }
+        if (target.Incapacitated)
+          return;
 
-      Messages.Enqueue($"{target.FullName.Capitalize()} is burnt for {dmg} hp.");
-      string s = target.ReceiveDmg(dmg, Element.Fire);
-      if (s != "")
-        Messages.Enqueue(s);
-    }
-  }
+        var save = target.RollSavingThrow(m.Rank, rng);
+        if (save == SaveResult.Success)
+        {
+          Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
+          return;
+        }
 
-  void MonsterBreathesLightning(Monster m, List<IBeing> targets)
-  {
-    Messages.Enqueue($"{m.FullName.Capitalize()} breathes lightning!");
-    int dmg = 0;
-    for (int j = 0; j < 18; j++)
-      dmg += rng.Next(1, 5);
+        int targetDmg = save == SaveResult.Partial ? int.Max(1, dmg / 2) : dmg;
+        Messages.Enqueue($"{target.FullName.Capitalize()} {hitVerb} for {targetDmg} hp.");
+        string s = target.ReceiveDmg(targetDmg, element);
+        if (s != "")
+          Messages.Enqueue(s);
 
-    foreach (var target in targets)
-    {
-      var save = target.RollSavingThrow(m.Rank, rng);
-      if (save == SaveResult.Success)
-      {
-        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
-        continue;
-      }
-      
-      if (save == SaveResult.Partial) 
-      {
-        dmg = int.Max(1, dmg / 2);
-      }
-
-      Messages.Enqueue($"{target.FullName.Capitalize()} is fried for {dmg} hp.");
-      string s = target.ReceiveDmg(dmg, Element.Lightning);
-      if (s != "")
-        Messages.Enqueue(s);
+        afterHit?.Invoke(target);
+      });
     }
   }
 
@@ -635,7 +584,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       {
         string s = $"{m.FullName.Capitalize()} casts Phase Blur on ";
         string n = allies[0].FullName;
-        s += allies.Count > 1 ? $"{n.Pluralize()}!" : $"n!";
+        s += allies.Count > 1 ? $"{n.Pluralize()}!" : $"{n}!";
         Messages.Enqueue(s);  
       }
     }
