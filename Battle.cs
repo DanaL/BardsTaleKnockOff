@@ -465,6 +465,18 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (rng.Next(2) == 0)
           opts.Add(MonsterSpell.FireBreath);
         break;
+      case MonsterScript.BlueDragon:
+        if (rng.Next(2) == 0)
+          opts.Add(MonsterSpell.LightningBreath);
+        break;
+      case MonsterScript.BlackDragon:
+        if (rng.Next(2) == 0)
+          opts.Add(MonsterSpell.AcidBreath);
+        break;
+      case MonsterScript.GreenDragon:
+        if (rng.Next(2) == 0)
+          opts.Add(MonsterSpell.PoisonBreath);
+        break;
     }
 
     return opts;
@@ -482,9 +494,75 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MPickTarget(targets)) : () => {},
     MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MPickTarget(targets)) : () => {},
     MonsterSpell.FireBreath => () => MonsterBreathesFire(m, targets),
+    MonsterSpell.LightningBreath => () => MonsterBreathesLightning(m, targets),
+    MonsterSpell.AcidBreath => () => MonsterBreathesAcid(m, targets),
+    MonsterSpell.PoisonBreath => () => MonsterBreathesPoison(m, targets),
     _ => () => { },
   };
   
+  void MonsterBreathesPoison(Monster m, List<IBeing> targets)
+  {
+    Messages.Enqueue($"{m.FullName.Capitalize()} breathes poison gas!");
+    int dmg = 0;
+    for (int j = 0; j < 12; j++)
+      dmg += rng.Next(1, 5);
+
+    foreach (var target in targets)
+    {
+      var save = target.RollSavingThrow(m.Rank, rng);
+      if (save == SaveResult.Success)
+      {
+        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
+        continue;
+      }
+      
+      if (save == SaveResult.Partial) 
+      {
+        dmg = int.Max(1, dmg / 2);
+      }
+
+      Messages.Enqueue($"{target.FullName.Capitalize()} is suffocated for {dmg} hp.");
+      string s = target.ReceiveDmg(dmg, Element.Fire);
+      if (s != "")
+        Messages.Enqueue(s);
+
+      Messages.Enqueue($"{target.FullName.Capitalize()} is poisoned!");
+
+      target.Condition = "POISONED";
+    }
+  }
+
+  void MonsterBreathesAcid(Monster m, List<IBeing> targets)
+  {
+    Messages.Enqueue($"{m.FullName.Capitalize()} breathes acid!");
+    int dmg = 0;
+    for (int j = 0; j < 12; j++)
+      dmg += rng.Next(1, 5);
+
+    foreach (var target in targets)
+    {
+      var save = target.RollSavingThrow(m.Rank, rng);
+      if (save == SaveResult.Success)
+      {
+        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
+        continue;
+      }
+      
+      if (save == SaveResult.Partial) 
+      {
+        dmg = int.Max(1, dmg / 2);
+      }
+
+      Messages.Enqueue($"{target.FullName.Capitalize()} is burnt for {dmg} hp.");
+      string s = target.ReceiveDmg(dmg, Element.Fire);
+      if (s != "")
+        Messages.Enqueue(s);
+
+      if (target is Character c)
+        CheckCorrosion(m, c);
+    }
+  }
+
   void MonsterBreathesFire(Monster m, List<IBeing> targets)
   {
     Messages.Enqueue($"{m.FullName.Capitalize()} breathes fire!");
@@ -507,7 +585,35 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       }
 
       Messages.Enqueue($"{target.FullName.Capitalize()} is burnt for {dmg} hp.");
-      string s = target.ReceiveDmg(dmg);
+      string s = target.ReceiveDmg(dmg, Element.Fire);
+      if (s != "")
+        Messages.Enqueue(s);
+    }
+  }
+
+  void MonsterBreathesLightning(Monster m, List<IBeing> targets)
+  {
+    Messages.Enqueue($"{m.FullName.Capitalize()} breathes lightning!");
+    int dmg = 0;
+    for (int j = 0; j < 18; j++)
+      dmg += rng.Next(1, 5);
+
+    foreach (var target in targets)
+    {
+      var save = target.RollSavingThrow(m.Rank, rng);
+      if (save == SaveResult.Success)
+      {
+        Messages.Enqueue($"{target.FullName.Capitalize()} resists!");
+        continue;
+      }
+      
+      if (save == SaveResult.Partial) 
+      {
+        dmg = int.Max(1, dmg / 2);
+      }
+
+      Messages.Enqueue($"{target.FullName.Capitalize()} is fried for {dmg} hp.");
+      string s = target.ReceiveDmg(dmg, Element.Lightning);
       if (s != "")
         Messages.Enqueue(s);
     }
