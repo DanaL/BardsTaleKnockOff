@@ -385,7 +385,7 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     var monsters = Encounters.Generate(GS, app.Rng);
 
     monsters = [
-       new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.BlackDragon, app.Rng), MonsterCatalog.Get(Monsters.BlackDragon, app.Rng)], Distance = 10},
+       new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.Necromancer0, app.Rng), MonsterCatalog.Get(Monsters.Necromancer0, app.Rng)], Distance = 20},
     //   new MonsterGroup() { Monsters = [ MonsterCatalog.Get(Monsters.Skeleton, app.Rng), MonsterCatalog.Get(Monsters.Skeleton, app.Rng)], Distance = 70},
     ];
 

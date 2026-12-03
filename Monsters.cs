@@ -23,7 +23,7 @@ enum MonsterFlag
   Dragon          = 0b0000000000100000
 }
 
-enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, RedDragon, BlueDragon, BlackDragon, GreenDragon };
+enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon };
 
 class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, int xp, int gold, MonsterScript script, string verb, string image, MonsterFlag flags, int rank) : IBeing
 {
@@ -83,8 +83,8 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
 enum Monsters
 {
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
-  Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, OrcChieftain, GreaterOoze, Assassin, Werewolf, 
-  Wight, Bladesman, GoblinLord, Ghoul, Spinner, RedDragon, BlueDragon, GreenDragon, BlackDragon
+  Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, Necromancer0, OrcChieftain, GreaterOoze, 
+  Assassin, Werewolf, Wight, Bladesman, GoblinLord, Ghoul, Spinner, RedDragon, BlueDragon, GreenDragon, BlackDragon
 }
 
 class MonsterCatalog
@@ -111,6 +111,7 @@ class MonsterCatalog
     Monsters.Conjurer1 => new Monster("Conjurer", 7, rng.Next(5, 15), 16, 3, 12, 512, rng.Next(100, 161), MonsterScript.Conjurer1, "attacks", "magicuser_yellow.png", MonsterFlag.Ranged, 3),
     Monsters.Magician1 => new Monster("Magician", 7, rng.Next(5, 15), 16, 3, 12, 512, rng.Next(100, 161), MonsterScript.Magician1, "attacks", "magicuser_green.png", MonsterFlag.Ranged, 3),
     Monsters.Sorcerer0 => new Monster("Sorcerer", 7, rng.Next(1, 10), 16, 3, 12, 768, rng.Next(100, 161), MonsterScript.Sorcerer0, "attacks", "magicuser_purple.png", MonsterFlag.Ranged, 3),
+    Monsters.Necromancer0 => new Monster("Necromancer", 7, rng.Next(1, 10), 16, 3, 12, 768, rng.Next(100, 161), MonsterScript.Necromancer0, "attacks", "magicuser_blue.png", MonsterFlag.Ranged, 3),
     Monsters.OrcChieftain => new Monster("Orc Chieftain", 4, rng.Next(15, 25), 16, 5, 20, 512, rng.Next(100, 201), MonsterScript.Melee, "attacks", "orc.png", MonsterFlag.None, 3),
     Monsters.GreaterOoze => new Monster("Greater Ooze", 6, rng.Next(20, 30), 16, 5, 15, 512, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.Corrosion, 3),
     Monsters.Ogre => new Monster("Ogre", 6, rng.Next(8, 24), 14, 6, 24, 1024, rng.Next(100, 151), MonsterScript.Melee, "swings", "orc.png", MonsterFlag.None, 3),

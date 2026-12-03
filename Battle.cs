@@ -15,7 +15,7 @@ namespace BardsTaleKnockOff;
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
                     Pass, ShootBow, SpecialMonsterAbility, UseItem }
 enum MonsterSpell { AcidBreath, ArcFire0, ArcFire1, FireBreath, FreezeFoes, Invisibility, LightningBreath, MindJab,
-                      PhaseBlur, PoisonBreath, WitherStrike, Zap }
+                      PhaseBlur, PoisonBreath, SummonDead, WitherStrike, Zap }
 
 record struct BattleChoice(PartySlot PartySlot, BattleAction Action, int Group, PartySlot TargetPartySlot, 
                               SpellInfo? Spell, int InvIdx, MonsterSpell? HirelingSpell);
@@ -473,6 +473,13 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         if (unblurred)
           opts.Add(MonsterSpell.PhaseBlur);
         break;
+      case MonsterScript.Necromancer0:
+        opts.Add(MonsterSpell.ArcFire1);
+        if (rng.Next(5) == 0)
+          opts.Add(MonsterSpell.WitherStrike);
+        if (Foes.Count < 4 && gs.Party.Special != m)
+          opts.Add(MonsterSpell.SummonDead);
+        break;
       case MonsterScript.RedDragon:
         if (rng.Next(2) == 0)
           opts.Add(MonsterSpell.FireBreath);
@@ -509,9 +516,31 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     MonsterSpell.LightningBreath => () => MonsterBreathesLightning(m, targets),
     MonsterSpell.AcidBreath => () => MonsterBreathesAcid(m, targets),
     MonsterSpell.PoisonBreath => () => MonsterBreathesPoison(m, targets),
+    MonsterSpell.SummonDead => () => MonsterCastSummonDead(m),
     _ => () => { },
   };
   
+  void MonsterCastSummonDead(Monster m)
+  {
+    Monsters uid = rng.Next(2) == 0 ? Monsters.Skeleton : Monsters.Zombie;
+    Monster undead = MonsterCatalog.Get(uid, rng);
+    MonsterGroup group = new() { Monsters = [ undead ]};
+
+    Messages.Enqueue($"{m.FullName.Capitalize()} summons {undead.Name.IndefArticle()}.");
+
+    // Stick the monster at distance 10 if possible.
+    if (Foes.Count(g => g.Distance == 10) < 2) 
+    {
+      group.Distance = 10;
+      Foes.Insert(0, group);
+    }
+    else
+    {
+      group.Distance = Foes.Last().Distance + 10;
+      Foes.Add(group);
+    }
+  }
+
   void MonsterBreathesPoison(Monster m, List<IBeing> targets) =>
     BreathWeapon(m, targets, "breathes poison gas", 12, "is suffocated", Element.Poison, target =>
     {
