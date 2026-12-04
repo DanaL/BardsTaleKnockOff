@@ -14,7 +14,7 @@ namespace BardsTaleKnockOff;
 enum Ceiling : byte { None, Stone, Hole }
 enum Floor : byte { Stone, Dirt, Water, Hole }
 enum Edge : byte { Open, PermWall, Wall, StoneDoor, IllusoryWall, HouseWall, HouseDoor, HouseWallGr, HouseDoorGr,
-                      Portcullis }
+                      Portcullis, SlimeWall }
 
 static class EdgeExt
 {
@@ -22,6 +22,7 @@ static class EdgeExt
   {
     Edge.PermWall => "walls.png",
     Edge.Wall => "walls.png",
+    Edge.SlimeWall => "walls_slime.png",
     Edge.StoneDoor => "doors.png",
     Edge.IllusoryWall => "walls.png",
     Edge.HouseWall => "house.png",

@@ -148,6 +148,29 @@ class LevelGenerator
       if (rooms.Count > 0)
         AddSpecialRooms(lvl, ln, rooms, gs, rng);
 
+      // Slimify a few walls
+      for (int x = 0; x < DungeonLevel.MAP_SIZE; x++)
+      {
+        for (int y = 0; y < DungeonLevel.MAP_SIZE; y++)
+        {
+          if (rng.Next(6) > 0)
+            continue;
+          Tile wall = lvl.TileAt(x, y) ;
+          List<Dir> dirs = [.. Util.Cardinals.Where(d => wall.EdgeForDir(d) is Edge.Wall)];
+          if (dirs.Count > 0)
+          {
+            Tile slimed = dirs[rng.Next(dirs.Count)] switch
+            {
+              Dir.North => wall with { EdgeN = Edge.SlimeWall },
+              Dir.South => wall with { EdgeS = Edge.SlimeWall },
+              Dir.East => wall with { EdgeE = Edge.SlimeWall },
+              _ => wall with { EdgeW = Edge.SlimeWall },
+            };
+            lvl.SetTile(x, y, slimed);
+          }
+        } 
+      }
+
       levels.Add(lvl);
     }
 
