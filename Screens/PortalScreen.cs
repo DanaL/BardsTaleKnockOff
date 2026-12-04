@@ -127,11 +127,12 @@ class PortalScreen(App app, string portal) : IScreen
   {
     List<string> desc = [];
 
+    ui.DrawImage("stairs_dana.png", "");
+
     switch (portal)
     {
       case "WizTowerEntrance":
-        desc.AddRange("The tower interior smells of must and old burlap. Dusty stairs lead upward into darkness.", "", "Take the stairs? (y/n)");
-        ui.DrawNoBackground("");
+        desc.AddRange("The tower interior smells of must and old burlap. Dusty stairs lead upward into darkness.", "", "Take the stairs? (y/n)");        
         break;
       case "WizTowerExit":
         desc.AddRange("Steps lead downward to the streets of Sarnath.", "", "Take the stairs? (y/n)");
@@ -139,11 +140,9 @@ class PortalScreen(App app, string portal) : IScreen
         break;
       case "DungeonEntrance":
         desc.AddRange("Ancient worn steps lead downward into the unspeakable darkness and danger below Sarnath.", "", "Take the stairs? (y/n)");
-        ui.DrawNoBackground("");
         break;
       case "DungeonExit":
         desc.AddRange("Steps lead upward to light and fresh air above.", "", "Take the stairs? (y/n)");
-        ui.DrawNoBackground("");
         break;
     }
     

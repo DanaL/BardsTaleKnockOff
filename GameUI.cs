@@ -214,9 +214,12 @@ unsafe class GameUI
       FillRect(PictureBackground, ViewRect);
     _view.DrawImage(fileName, ViewRect.x, ViewRect.y);
 
-    var band = new SDL_Rect { x = ViewRect.x, y = ViewRect.y + ViewRect.h - CaptionBandH, w = ViewRect.w, h = CaptionBandH };
-    FillRect(PictureBackground, band);
-    DrawCaption(caption, band);
+    if (!string.IsNullOrEmpty(caption))
+    {
+      var band = new SDL_Rect { x = ViewRect.x, y = ViewRect.y + ViewRect.h - CaptionBandH, w = ViewRect.w, h = CaptionBandH };
+      FillRect(PictureBackground, band);
+      DrawCaption(caption, band);
+    }
   }
 
   const int CaptionBandH = 11;
