@@ -856,7 +856,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       if (criticalHit)
         KillMonster(monsterGroup, monsterHit, gs);
       else
-        DamageMonster(monsterGroup, monsterHit, dmg, gs, Messages);
+        DamageMonster(monsterGroup, monsterHit, dmg, Element.Piercing, gs, Messages);
     } 
     else
     {
@@ -884,6 +884,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
 
     Monster target = Foes[monsterGroup].Monsters[0];
     Item? weapon = c.EquippedWeapon;
+    Element dmgType = weapon is null ? Element.Blunt : weapon.DmgType;
 
     string verb;
     if (weapon is null)
@@ -965,17 +966,20 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (criticalHit)
       KillMonster(monsterGroup, monsterHit, gs);
     else
-      DamageMonster(monsterGroup, monsterHit, dmg, gs, Messages);
+      DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);
   }
 
   // Killing a monster shifts the indexes of the ones after it in the group,
   // so when damaging a whole group, loop from the back.
-  public bool DamageMonster(int group, int targetNum, int dmg, GameState gs, Queue<string> msgQ)
+  public bool DamageMonster(int group, int targetNum, int dmg, Element dmgType, GameState gs, Queue<string> msgQ)
   {
     Monster m = Foes[group].Monsters[targetNum];
-    if (dmg >= m.HP)
+    string msg = m.ReceiveDmg(dmg, dmgType);
+    if (!string.IsNullOrEmpty(msg))
+      msgQ.Enqueue(msg);
+
+    if (m.HP < 1)
     {
-      msgQ.Enqueue($"{m.FullName.ToLower().Capitalize()} is killed!");
       KillMonster(group, targetNum, gs);
       return true;
     }

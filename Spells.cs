@@ -370,7 +370,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       
       List<string> msgs = [ $"{n.Capitalize()} is burnt for {dmg} hp!" ];
       Queue<string> q = new();
-      battle.DamageMonster(monsterGroup, targetNum, dmg, gs, q);
+      battle.DamageMonster(monsterGroup, targetNum, dmg, Element.Holy, gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
       return msgs;
@@ -424,7 +424,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return msgs;
   }
 
-  List<string> DmgGroupSpell(Character caster, int monsterGroup, int dmgMin, int dmgMax, string verb, Rng rng, GameState gs)
+  List<string> DmgGroupSpell(Character caster, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)
   {
     List<string> msgs = [];
     for (int j = 0; j < foes[monsterGroup].Count; j++)    
@@ -444,7 +444,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
 
       Queue<string> q = new();
       q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {dmg} hp!");
-      battle.DamageMonster(monsterGroup, j, dmg, gs, q);
+      battle.DamageMonster(monsterGroup, j, dmg, dmgType, gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
     }
@@ -455,16 +455,16 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Stfl(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgGroupSpell(caster, monsterGroup, 10, 40, "electrocuted", rng, gs);
+    return DmgGroupSpell(caster, monsterGroup, 10, 40, Element.Lightning, "electrocuted", rng, gs);
   }
 
   public List<string> Wast(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgGroupSpell(caster, monsterGroup, 5, 20, "fried", rng, gs);
+    return DmgGroupSpell(caster, monsterGroup, 5, 20, Element.Force, "fried", rng, gs);
   }
 
-  List<string> DmgSingleTargetSpellScales(Character caster, int monsterGroup, int dmgMin, int dmgMax, string verb, Rng rng, GameState gs)
+  List<string> DmgSingleTargetSpellScales(Character caster, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)
   {
     List<string> msgs = [];
 
@@ -485,7 +485,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       
       Queue<string> q = new();
       q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {dmg} hp!");
-      battle.DamageMonster(monsterGroup, targetNum, dmg, gs, q);
+      battle.DamageMonster(monsterGroup, targetNum, dmg, dmgType, gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
     }
@@ -496,12 +496,12 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Arfi(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgSingleTargetSpellScales(caster, monsterGroup, 1, 4, "fried", rng, gs);    
+    return DmgSingleTargetSpellScales(caster, monsterGroup, 1, 4, Element.Fire, "fried", rng, gs);    
   }
 
   public List<string> Mija(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgSingleTargetSpellScales(caster, monsterGroup, 2, 8, "blasted", rng, gs);    
+    return DmgSingleTargetSpellScales(caster, monsterGroup, 2, 8, Element.Psychic, "blasted", rng, gs);    
   }
 }

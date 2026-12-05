@@ -21,7 +21,21 @@ enum Buff { AirArmour, AreaEnchant, BattleSkill, Compass, Defending, EbenezumEsc
             Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, Hiding, Hypnotized, Invisibility, MageGauntlets, 
             PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating }
 
-enum Element { None, Fire, Lightning, Poison, Acid }
+[Flags]
+enum Element
+{
+  None            = 0b0000000000000000,
+  Fire            = 0b0000000000000001,
+  Lightning       = 0b0000000000000010,
+  Poison          = 0b0000000000000100,
+  Acid            = 0b0000000000001000,
+  Blunt           = 0b0000000000010000,
+  Slashing        = 0b0000000000100000,
+  Piercing        = 0b0000000001000000,
+  Holy            = 0b0000000010000000,
+  Force           = 0b0000000100000000,
+  Psychic         = 0b0000001000000000
+}
 
 record struct TempBuff(Buff Buff, ulong ExpiresOn, bool CombatOnly);
 
