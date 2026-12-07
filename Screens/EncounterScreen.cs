@@ -52,7 +52,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   readonly Battle _battle;
   readonly App _app;
   readonly List<MonsterGroup> _foes;
-  PartySlot _slot = PartySlot.Slot1;
+  PartySlot _partySlot = PartySlot.None;
   int _state;
   HashSet<SDL_Scancode> _availableActions = [];
 
@@ -69,9 +69,21 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     _app = app;
     _foes = foes;
     _battle = new(app.GameState, app.Rng, foes);
-    _state = PICK_ACTION;
+    _state = CONFIRM;
     _image = foes[0].Image;
     _caption = foes[0].Name;
+
+    for (int slot = 0; slot < 6; slot++)
+    {
+      if (_app.GameState.Party.Members[slot] is not Character c)
+        continue;
+      if (!(c.Incapacitated || c.Condition == "POSSESSED"))
+      {
+        _partySlot = (PartySlot)(slot + 1);
+        _state = PICK_ACTION;
+        break;
+      }
+    }
 
     if (partyAdvance)
     {
@@ -84,7 +96,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   {
     _app.GameState.Messages.Clear();
     _choices.Clear();    
-    _slot = PartySlot.Slot1;
+    _partySlot = PartySlot.Slot1;
     _state = PICK_ACTION;
   }
 
@@ -101,10 +113,10 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
         case ATTACK_KEY:
           if (_battle.Foes.Count(f => f.Distance == 10) == 1 && _battle.Foes[0].Distance == 10)
           {
-            _choices.Add(new(_slot, BattleAction.MeleeAttack, 0, PartySlot.None, null, -1, null));
+            _choices.Add(new(_partySlot, BattleAction.MeleeAttack, 0, PartySlot.None, null, -1, null));
             next = true;
           }
-          else if (_app.GameState.Party.Slot(_slot) is Character mc)
+          else if (_app.GameState.Party.Slot(_partySlot) is Character mc)
           {
             _app.Screens.Push(new ChooseMonsterGroupScreen(_app, mc, 10, _battle.Foes, this) { Caption = _caption, Image = _image });
             _pendingAction = BattleAction.MeleeAttack;
@@ -112,14 +124,14 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           break;
         case DEFEND_KEY:
           next = true;
-          _choices.Add(new(_slot, BattleAction.Defend, 0, PartySlot.None, null, -1, null));
+          _choices.Add(new(_partySlot, BattleAction.Defend, 0, PartySlot.None, null, -1, null));
           break;
         case HIDE_KEY:
           next = true;
-          _choices.Add(new(_slot, BattleAction.HideInShadows, 0, PartySlot.None, null, -1, null));
+          _choices.Add(new(_partySlot, BattleAction.HideInShadows, 0, PartySlot.None, null, -1, null));
           break;
         case CAST_SPELL_KEY:
-          if (_app.GameState.Party.Slot(_slot) is Character c) 
+          if (_app.GameState.Party.Slot(_partySlot) is Character c) 
           {
             _pendingAction = BattleAction.CastSpell;
             _app.Screens.Push(new ChooseSpellScreen(_app, c, SpellContext.Combat, this) { Caption = _caption, Image = _image });
@@ -127,7 +139,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           _availableActions = [];
           break;
         case USE_ITEM_KEY:
-          if (_app.GameState.Party.Slot(_slot) is Character uc) 
+          if (_app.GameState.Party.Slot(_partySlot) is Character uc) 
           {
             _pendingAction = BattleAction.UseItem;
             InventorySelectionOptions iopts = new(_app, uc, "Use which?", false, "Use", InventoryLabel.None, true);
@@ -139,7 +151,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           SpellChosen(Spells.Smite);
           break;
         case FIRE_BOW_KEY:
-          if (_app.GameState.Party.Slot(_slot) is Character c2)
+          if (_app.GameState.Party.Slot(_partySlot) is Character c2)
           {
             int ammo = -1;
             do
@@ -158,9 +170,11 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
       if (next)
       {
-        ++_slot;
+        ++_partySlot;
+        while (_app.GameState.Party.Slot(_partySlot) is IBeing b && b.Condition == "POSSESSED" && _partySlot <= PartySlot.Slot6)
+          ++_partySlot;
         _availableActions = [];
-        if ((int)_slot > _app.GameState.Party.Alive)
+        if ((int)_partySlot > _app.GameState.Party.Alive)
           _state = CONFIRM;
       }
     }
@@ -451,11 +465,20 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   {
     List<string> lines = [];
 
-    foreach (var choice in _choices)
+    for (int slot = 1; slot <= 6; slot++)
     {
-      if (_app.GameState.Party.Slot(choice.PartySlot) is not Character c)
+      PartySlot partySlot = (PartySlot)slot;
+      if (_app.GameState.Party.Slot(partySlot) is not Character c)
         continue;
 
+      if (c.Condition == "POSSESSED")
+      {
+        lines.Add($"{c.Name} is possessed!");
+        continue;
+      }
+
+      BattleChoice choice = _choices.First(c => c.PartySlot == partySlot);
+    
       string monster;
       MonsterGroup group;
       switch (choice.Action)
@@ -528,7 +551,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   {
     List<string> lines = [];
 
-    if (_app.GameState.Party.Slot(_slot) is Character c)
+    if (_app.GameState.Party.Slot(_partySlot) is Character c)
     {
       string n = c.Name;
       if (c.Buffs.Any(b => b.Buff == Buff.Hiding))
@@ -536,7 +559,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       lines.AddRange($"{n} has these actions available:", "", "", "", "", "");
 
       bool foesInMelee = _foes[0].Distance == 10;
-      bool charInMelee = _slot is PartySlot.Slot1 or PartySlot.Slot2 or PartySlot.Slot3;
+      bool charInMelee = _partySlot is PartySlot.Slot1 or PartySlot.Slot2 or PartySlot.Slot3;
       if (foesInMelee && (charInMelee || c.Buffs.Any(b => b.Buff == Buff.Hiding))) 
       {
         _availableActions.Add(ATTACK_KEY);
@@ -581,11 +604,11 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
   public void ActionChosen()
   {
-    ++_slot;
+    ++_partySlot;
     _availableActions = [];
     _pendingSpell = null;
     _chosenInvIdx = -1;
-    if ((int)_slot > _app.GameState.Party.Alive)
+    if ((int)_partySlot > _app.GameState.Party.Alive)
       _state = CONFIRM;
     else
       _state = PICK_ACTION;
@@ -601,11 +624,11 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
         _app.Screens.Push(new ChoosePartyMemberScreen(_app, this, $"Cast {spell.Code} on whom", true) { Caption = _caption, Image = _image });
         break;
       case SpellTarget.Monsters:
-        if (_app.GameState.Party.Slot(_slot) is Character c)
+        if (_app.GameState.Party.Slot(_partySlot) is Character c)
         {
           if (_battle.Foes.Count == 1 && _battle.Foes[0].Distance <= spell.Range)
           {
-            _choices.Add(new(_slot, BattleAction.CastSpell, 0, PartySlot.None, spell, -1, null));
+            _choices.Add(new(_partySlot, BattleAction.CastSpell, 0, PartySlot.None, spell, -1, null));
             ActionChosen();
           }
           else
@@ -618,7 +641,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
         
         break;
       default:
-        _choices.Add(new(_slot, _pendingAction, -1, PartySlot.None, spell, _chosenInvIdx, null));
+        _choices.Add(new(_partySlot, _pendingAction, -1, PartySlot.None, spell, _chosenInvIdx, null));
         ActionChosen();
         break;
     }
@@ -626,13 +649,13 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
   public void MonsterGroupChosen(int monsterGroup)
   {
-    _choices.Add(new(_slot, _pendingAction, monsterGroup, PartySlot.None, _pendingSpell, _chosenInvIdx, null));
+    _choices.Add(new(_partySlot, _pendingAction, monsterGroup, PartySlot.None, _pendingSpell, _chosenInvIdx, null));
     ActionChosen();
   }
 
   public void CharacterChosen(PartySlot partySlot)
   {
-    _choices.Add(new(_slot, _pendingAction, -1, partySlot, _pendingSpell, _chosenInvIdx, null));
+    _choices.Add(new(_partySlot, _pendingAction, -1, partySlot, _pendingSpell, _chosenInvIdx, null));
     ActionChosen();
   }
 
@@ -647,7 +670,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   {
     if (_battle.Foes.Count == 1)
     {
-      _choices.Add(new(_slot, BattleAction.ShootBow, 0, PartySlot.None, null, invIdx, null));
+      _choices.Add(new(_partySlot, BattleAction.ShootBow, 0, PartySlot.None, null, invIdx, null));
       ActionChosen();
       if (_app.Screens.Top is not BattleScreen)
         _app.Screens.Pop();
@@ -671,7 +694,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
   public void ItemSelected(InvSlot slot, Item item, int invIdx)
   {
-    if (_app.GameState.Party.Slot(_slot) is not Character c)
+    if (_app.GameState.Party.Slot(_partySlot) is not Character c)
       return;
 
     _chosenInvIdx = invIdx;
@@ -683,7 +706,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     else
     {
       _app.Screens.Pop(); // Unlike Character or Spell selection screens, the Inv Select screen doesn't pop itself
-      _choices.Add(new(_slot, BattleAction.UseItem, -1, PartySlot.None, null, invIdx, null));
+      _choices.Add(new(_partySlot, BattleAction.UseItem, -1, PartySlot.None, null, invIdx, null));
       ActionChosen();
     }
   }
