@@ -670,10 +670,6 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       return;
     }
 
-    // I feel like in OG Bard's Tale you didn't regenerate spell points when
-    // moving, only when you were idle but I'm going to do it every 10 turns
-    // in town (during daytime). Easier to code and track and makes more sense
-    // to me?
     if (_idleTime > 10_000)
     {
       if (GS.CurrRegion == "town" && GS.DayTime)
@@ -684,9 +680,6 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
             ++character.MP;
         }
       }
-
-      if (IsEncounter())
-        SetUpEncounter();
     }
 
     _idleTime = 0;
@@ -865,8 +858,7 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       ResolveTurn();
     }
 
-    // Random encounters at increasingly likely odds until
-    // we have one
+    // Random encounters at increasingly likely odds until one triggers
     _idleEncMs += elapsedMs;
     if (_idleEncMs >= _nextEndRollMs)
     {
