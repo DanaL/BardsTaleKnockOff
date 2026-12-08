@@ -117,7 +117,7 @@ class MonsterCatalog
     Monsters.Conjurer0 => new Monster("Conjurer", 9, rng.Next(1, 10), 18, 1, 4, 100, rng.Next(25, 61), MonsterScript.Conjurer0, "attacks", "magicuser_yellow.png", MonsterFlag.Ranged, 1, Element.None, Element.None),
     Monsters.Magician0 => new Monster("Magician", 9, rng.Next(1, 10), 18, 1, 4, 100, rng.Next(25, 61), MonsterScript.Magician0, "attacks", "magicuser_green.png", MonsterFlag.Ranged, 1, Element.None, Element.None),
     Monsters.Nomad => new Monster("Nomad", 6, rng.Next(8, 16), 17, 3, 12, 120, rng.Next(40, 121), MonsterScript.Melee, "attacks", "barbarian.png", MonsterFlag.None, 1, Element.None, Element.None),
-    Monsters.Mercenary => new Monster("Mercenary", 5, rng.Next(8, 16), 16, 3, 12, 220, rng.Next(100, 181), MonsterScript.Melee, "swings at", "knight.png", MonsterFlag.None, 2, Element.None, Element.None),
+    Monsters.Mercenary => new Monster("Mercenary", 5, rng.Next(8, 16), 16, 3, 12, 220, rng.Next(100, 181), MonsterScript.Melee, "swings at", "barbarian.png", MonsterFlag.None, 2, Element.None, Element.None),
     Monsters.Barbarian => new Monster("Barbarian", 6, rng.Next(10, 18), 16, 4, 16, 180, rng.Next(50, 141), MonsterScript.Melee, "attacks", "barbarian.png", MonsterFlag.None, 2, Element.None, Element.None),
     Monsters.Spider => new Monster("Spider", 6, rng.Next(5, 12), 17, 3, 12, 120, rng.Next(20, 51), MonsterScript.Melee, "bites", "spider.png", MonsterFlag.None, 1, Element.None, Element.None),    
     Monsters.Wolf => new Monster("Wolf", 6, rng.Next(10, 18), 15, 4, 16, 256, rng.Next(20, 41), MonsterScript.Melee, "bites", "canine.png", MonsterFlag.None, 2, Element.None, Element.None),

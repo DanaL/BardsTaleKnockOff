@@ -325,6 +325,8 @@ static class StringUtils
       return s[..^2] + "en";
     else if (s.EndsWith('s') || s.EndsWith('x') || s.EndsWith("ch"))
       return s + "es";
+    else if (s.EndsWith('y'))
+      return s[..^1] + "ies";
     else
       return s + "s";
   }
