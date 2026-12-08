@@ -109,7 +109,7 @@ class MonsterCatalog
   public static Monster Get(Monsters id, Rng rng) => id switch
   {
     Monsters.Slime => new Monster("Slime", 9, rng.Next(3, 8), 19, 1, 4, 60, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.None, 1, Element.Blunt, Element.None),
-    Monsters.AcidicSlime => new Monster("Acidic Slime", 9, rng.Next(3, 12), 18, 1, 6, 80, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.Corrosion, 1, Element.None, Element.None),
+    Monsters.AcidicSlime => new Monster("Acidic Slime", 9, rng.Next(3, 12), 18, 1, 6, 80, rng.Next(20, 61), MonsterScript.Melee, "slimes", "slime.png", MonsterFlag.Corrosion, 1, Element.Blunt, Element.None),
     Monsters.Goblin => new Monster("Goblin", 10, rng.Next(3, 8), 19, 1, 4, 60, rng.Next(20, 51), MonsterScript.Melee, "attacks", "goblin.png", MonsterFlag.None, 1, Element.None, Element.None),
     Monsters.Orc => new Monster("Orc", 8, rng.Next(3, 12), 18, 2, 8, 90, rng.Next(20, 81), MonsterScript.Melee, "attacks", "orc.png", MonsterFlag.None, 1, Element.None, Element.None),
     Monsters.Skeleton => new Monster("Skeleton", 6, rng.Next(7, 16), 18, 3, 12, 110, rng.Next(20, 81), MonsterScript.Melee, "claws at", "skeleton.png", MonsterFlag.Undead, 1, Element.Slashing | Element.Piercing, Element.Blunt),
