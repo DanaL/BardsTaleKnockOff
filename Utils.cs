@@ -9,6 +9,7 @@
 // with this software. If not, 
 // see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using System.Reflection.Metadata.Ecma335;
 using System.Text.Json.Serialization;
 using BardsTaleKnockOff;
 
@@ -231,6 +232,16 @@ static class Util
       n = "withered " + n;
     
     return n;
+  }
+
+  public static string Pronoun(IBeing b) => b is Character ? "them" : "it";
+  
+  public static string ResolveName(IBeing b, bool definite)
+  {
+    if (b is Character || definite)
+      return b.FullName;
+    
+    return b.Name.IndefArticle();
   }
 
   // This shows up in a couple places and I suspect it will eventually get

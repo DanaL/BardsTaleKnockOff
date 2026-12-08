@@ -13,7 +13,7 @@ namespace BardsTaleKnockOff;
 
 // Use Item not implemented yet...
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
-                    Pass, ShootBow, SpecialMonsterAbility, UseItem }
+                    Pass, Possessed, ShootBow, SpecialMonsterAbility, UseItem }
 enum MonsterSpell { AcidBreath, ArcFire0, ArcFire1, FireBreath, FreezeFoes, Invisibility, LightningBreath, MindJab,
                       PhaseBlur, PoisonBreath, SummonDead, WitherStrike, Zap }
 
@@ -78,6 +78,17 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     else
     {
       QueuePartyChoices(choices);
+    }
+
+    // Party members who are possessed won't have made a choice for this turn
+    for (int j = 0; j < Party.MAX_PARTY_SIZE; j++)    
+    {
+      if (gs.Party.Members[j] is Character c && c.Condition == "POSSESSED")
+        _actions.Enqueue(new BattleChoice((PartySlot)(j+1), BattleAction.Possessed, -1, PartySlot.None, null, -1, null), Initiative(c));
+    }
+    if (gs.Party.Special is Monster m && m.Condition == "POSSESSED")
+    {
+      _actions.Enqueue(new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1, PartySlot.None, null, -1, null), rng.Next(1, 21));
     }
 
     int advInitiative = 1000; // groups advancing always happens after everyone else has acted
@@ -174,6 +185,9 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
             BuildMonsterSpell(special, spell, targets)();            
           }
           break;
+        case BattleAction.Possessed:
+          Messages.Enqueue($"{special.FullName.Capitalize()} is possessed!");
+          break;
         default:
           Messages.Enqueue($"{special.FullName.Capitalize()} passes.");
           break;
@@ -185,7 +199,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       {
         case BattleAction.MeleeAttack:
           CharacterMeleeAttack(c, choice.Group);
-          break;
+          break;        
         case BattleAction.HideInShadows:
           int roll = rng.Next(0, 100) + 1;
           if (roll <= c.HideInShadows)
@@ -250,6 +264,21 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
                 Messages.Enqueue(m);
             }
           }
+          break;
+        case BattleAction.Possessed:
+          if (c.Condition == "POSSESSED")
+          {
+            Messages.Enqueue($"{c.FullName} is possessed!");
+            // Defer the attack to its own step so the roster doesn't show the
+            // damage while "is possessed!" is still the message on screen
+            _pendingSteps.Enqueue(() =>
+            {
+              List<IBeing> targets = gs.Party.ActiveMembers();
+              if (targets.Count > 0)
+                CharacterMeleeAttack(c, -1, targets[rng.Next(targets.Count)]);
+            });
+          }
+          
           break;
       }
     }
@@ -840,7 +869,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
 
     int toHitTarget = c.THAC0 - target.AC + target.DefenseMods();
 
-    string s = $"{c.Name} shoots at {target.Name.IndefArticle().ToLower()}";
+    string s = $"{c.Name} shoots at {Util.ResolveName(target, false)}";
     bool criticalHit = false;
     if (roll >= toHitTarget)
     {
@@ -874,15 +903,15 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       c.Inventory[invIdx] = null;
   }
 
-  public void CharacterMeleeAttack(Character c, int monsterGroup)
+  public void CharacterMeleeAttack(Character c, int monsterGroup, IBeing? partyTarget = null)
   {
-    if (Foes[monsterGroup].Count == 0)
+    if (monsterGroup != -1 && Foes[monsterGroup].Count == 0)
       return;
 
     bool hiding = c.Buffs.Any(b => b.Buff == Buff.Hiding);
     bool smiting = c.Buffs.Any(b => b.Buff == Buff.Smite);
 
-    Monster target = Foes[monsterGroup].Monsters[0];
+    IBeing target = partyTarget is not null ? partyTarget : Foes[monsterGroup].Monsters[0];
     Item? weapon = c.EquippedWeapon;
     Element dmgType = weapon is null ? Element.Blunt : weapon.DmgType;
 
@@ -894,7 +923,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     else
       verb = "attacks";
     
-     string s = $"{c.Name} {verb} {target.Name.IndefArticle().ToLower()}";
+     string s = $"{c.Name} {verb} {Util.ResolveName(target, false)}";
      int attacks = c.NumOfMeleeAttacks;
      if (attacks > 1)
       s += $" {attacks} times";
@@ -947,11 +976,11 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (hiding)
       s = $"{c.Name} leaps from the shadows";
 
-    string targetName = target.FullName.ToLower();
+    string targetName = Util.ResolveName(target, true);
     if (hits == 0)
       s += " but misses!";
     else if (criticalHit)
-      s += $" and strikes {targetName}, killing it instantly!";
+      s += $" and strikes {targetName}, killing {Util.Pronoun(target)} instantly!";
     else if (hits == 1)
       s+= $" and hits for {dmg} dmg!";
     else
@@ -962,11 +991,22 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     // If you attack from hiding, you are no longer hiding
     c.Buffs = [.. c.Buffs.Where(b => b.Buff != Buff.Hiding)];
 
-    int monsterHit = rng.Next(Foes[monsterGroup].Count);
-    if (criticalHit)
-      KillMonster(monsterGroup, monsterHit, gs);
+    if (partyTarget is not null)
+    {
+      if (criticalHit)
+        dmg = int.MaxValue;
+      string msg = partyTarget.ReceiveDmg(dmg, dmgType);
+      if (!criticalHit && !string.IsNullOrEmpty(msg))
+        Messages.Enqueue(msg);
+    }
     else
+    {
+      int monsterHit = rng.Next(Foes[monsterGroup].Count);
+      if (criticalHit)
+        KillMonster(monsterGroup, monsterHit, gs);
+      else
       DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);
+    }
   }
 
   // Killing a monster shifts the indexes of the ones after it in the group,

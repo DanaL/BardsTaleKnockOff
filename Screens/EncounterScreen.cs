@@ -96,7 +96,17 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   {
     _app.GameState.Messages.Clear();
     _choices.Clear();    
-    _partySlot = PartySlot.Slot1;
+    for (int slot = 0; slot < 6; slot++)
+    {
+      if (_app.GameState.Party.Members[slot] is not Character c)
+        continue;
+      if (!(c.Incapacitated || c.Condition == "POSSESSED"))
+      {
+        _partySlot = (PartySlot)(slot + 1);
+        break;
+      }
+    }
+    
     _state = PICK_ACTION;
   }
 
@@ -468,7 +478,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     for (int slot = 1; slot <= 6; slot++)
     {
       PartySlot partySlot = (PartySlot)slot;
-      if (_app.GameState.Party.Slot(partySlot) is not Character c)
+      if (_app.GameState.Party.Slot(partySlot) is not Character c || c.Incapacitated)
         continue;
 
       if (c.Condition == "POSSESSED")
