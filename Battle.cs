@@ -824,6 +824,15 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
           target.Condition = "OLD";
         }
       }
+      if (m.HasFlag(MonsterFlag.Possession) && target.Condition != "POSSESSED")
+      {
+        var save = target.RollSavingThrow(m.Rank, rng);
+        if (save != SaveResult.Success)
+        {
+          Messages.Enqueue($"{target.FullName} becomes possessed!");
+          target.Condition = "POSSESSED";
+        }
+      }
     }
     else
     {

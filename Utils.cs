@@ -169,28 +169,32 @@ static class Util
       (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), (Monsters.Werewolf, 4),
-      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8) ],
+      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8),
+      (Monsters.Wraith, 4) ],
     /* Level 7 */ 
     [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Necromancer0, 4), 
       (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), 
       (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), 
-      (Monsters.Werewolf, 4), (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8) ],
+      (Monsters.Werewolf, 4), (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8),
+      (Monsters.Wraith, 4) ],
     /* Level 8 */ 
      [ (Monsters.Orc, 8), (Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Necromancer0, 4), 
        (Monsters.Barbarian, 8), (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), 
        (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), 
-       (Monsters.Werewolf, 4), (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8) ],
+       (Monsters.Werewolf, 4), (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8),
+       (Monsters.Wraith, 4) ],
     /* Level 9 */ 
      [(Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Necromancer0, 4), (Monsters.Barbarian, 8), 
       (Monsters.Wolf, 8), (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), 
       (Monsters.Swordsman, 4), (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), 
       (Monsters.Werewolf, 4), (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.RedDragon, 4), 
-      (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8) ],
+      (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8),(Monsters.Wraith, 4) ],
     /* Level 10 */ 
      [(Monsters.Conjurer1, 4), (Monsters.Magician1, 4), (Monsters.Sorcerer0, 4), (Monsters.Necromancer0, 4), (Monsters.Barbarian, 8), (Monsters.Wolf, 8), 
       (Monsters.BlackWidow, 8), (Monsters.AcidicSlime, 6), (Monsters.Mercenary, 4), (Monsters.HalfOrc, 8), (Monsters.Swordsman, 4), 
       (Monsters.Zombie, 4), (Monsters.Wight, 4), (Monsters.Ghoul, 4), (Monsters.Assassin, 8), (Monsters.Werewolf, 4),
-      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.RedDragon, 4), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8) ],    
+      (Monsters.Spinner, 8), (Monsters.GoblinLord, 4), (Monsters.Bladesman, 8), (Monsters.RedDragon, 4), (Monsters.StoneElemental, 4), (Monsters.StoneGiant, 8),
+      (Monsters.Wraith, 4) ],    
     ],
   };
   
@@ -235,7 +239,7 @@ static class Util
   }
 
   public static string Pronoun(IBeing b) => b is Character ? "them" : "it";
-  
+
   public static string ResolveName(IBeing b, bool definite)
   {
     if (b is Character || definite)
