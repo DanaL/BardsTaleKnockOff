@@ -186,6 +186,18 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
           }
           break;
         case BattleAction.Possessed:
+          if (special.Condition == "POSSESSED")
+          {
+            Messages.Enqueue($"{special.FullName} is possessed!");
+            // Defer the attack to its own step so the roster doesn't show the
+            // damage while "is possessed!" is still the message on screen
+            _pendingSteps.Enqueue(() =>
+            {
+              List<IBeing> targets = gs.Party.ActiveMembers();
+              if (targets.Count > 0)
+                MonsterMeleeAttack(special, targets[rng.Next(targets.Count)]);
+            });
+          }
           Messages.Enqueue($"{special.FullName.Capitalize()} is possessed!");
           break;
         default:
@@ -277,8 +289,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
               if (targets.Count > 0)
                 CharacterMeleeAttack(c, -1, targets[rng.Next(targets.Count)]);
             });
-          }
-          
+          }          
           break;
       }
     }
@@ -287,6 +298,11 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   BattleChoice PickSpecialMonsterAction(Monster m)
   {
     List<BattleChoice> opts = [];
+
+    if (m.Condition == "POSSESSED") 
+    {
+      return new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1,PartySlot.None, null, -1, null);
+    }
 
     for (int j = 0; j < Foes.Count; j++)
     {
