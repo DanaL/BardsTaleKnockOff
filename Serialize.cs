@@ -9,6 +9,7 @@
 // with this software. If not, 
 // see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using System.Data.SqlTypes;
 using System.Text.Json;
 
 namespace BardsTaleKnockOff;
@@ -116,7 +117,7 @@ internal class Serialize
     app.GameState.FactDb = sgi.Facts ?? [];
 
     ItemCatalog.LoadUniqueItems(sgi.UniqueItems);
-    app.GameState.Party.QuestItems = sgi.QuestItems;
+    app.GameState.Party.QuestItems = sgi.QuestItems ?? [];
     app.GameState.ShoppeInventory = sgi.ShoppeInventory ?? [];
   }
 } 

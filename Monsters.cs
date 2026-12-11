@@ -20,7 +20,8 @@ enum MonsterFlag
   Poison          = 0b0000000000000100,
   Corrosion       = 0b0000000000001000,
   Wither          = 0b0000000000010000,
-  Dragon          = 0b0000000000100000
+  Dragon          = 0b0000000000100000,
+  Possession      = 0b0000000001000000
 }
 
 enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon };
@@ -100,7 +101,7 @@ enum Monsters
 {
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
   Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, Necromancer0, OrcChieftain, GreaterOoze, 
-  Assassin, Werewolf, Wight, Bladesman, GoblinLord, Ghoul, StoneGiant, Spinner, StoneElemental, RedDragon, BlueDragon, 
+  Assassin, Werewolf, Wight, Bladesman, GoblinLord, Ghoul, StoneGiant, Spinner, StoneElemental, Wraith, RedDragon, BlueDragon, 
   GreenDragon, BlackDragon
 }
 
@@ -141,6 +142,7 @@ class MonsterCatalog
     Monsters.Ghoul => new Monster("Ghoul", 1, rng.Next(2, 33), 12, 9, 36, 2304, rng.Next(50, 121), MonsterScript.Melee, "claws at", "ghoul.png", MonsterFlag.Undead | MonsterFlag.Wither, 6, Element.None, Element.None),
     Monsters.StoneGiant => new Monster("Stone Giant", 3, rng.Next(2, 33), 10, 9, 36, 1792, rng.Next(75, 151), MonsterScript.Melee, "smashes", "ogre.png", MonsterFlag.None, 6, Element.None, Element.None),
     Monsters.StoneElemental => new Monster("Stone Elemental", 2, rng.Next(2, 33), 11, 8, 32, 2048, rng.Next(50, 101), MonsterScript.Melee, "slams", "slime.png", MonsterFlag.None, 6, Element.Piercing | Element.Slashing, Element.None),
+    Monsters.Wraith => new Monster("Wraith", 0, rng.Next(10, 42), 11, 11, 44, 2060, rng.Next(50, 101), MonsterScript.Melee, "claws at", "ghoul.png", MonsterFlag.Undead | MonsterFlag.Possession, 7, Element.None, Element.None),
     Monsters.RedDragon => new Monster("Red Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2560, rng.Next(500, 10001), MonsterScript.RedDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Fire, Element.None),
     Monsters.BlueDragon => new Monster("Blue Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2560, rng.Next(500, 10001), MonsterScript.BlueDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Lightning, Element.None),
     Monsters.GreenDragon => new Monster("Green Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2816, rng.Next(500, 10001), MonsterScript.GreenDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Poison, Element.None),

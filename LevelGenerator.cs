@@ -986,7 +986,8 @@ class LevelGenerator
         0 or 1 => [(Monsters.Skeleton, 20)],
         2 or 3 => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20)],
         4 or 5 => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10)],
-        _ => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10), (Monsters.Ghoul, 8)]
+        6 => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10), (Monsters.Ghoul, 8) ],
+        _ => [(Monsters.Skeleton, 40), (Monsters.Zombie, 20), (Monsters.Wight, 10), (Monsters.Ghoul, 8), (Monsters.Wraith, 4)]
       };
       
       return options[rng.Next(options.Count)];
