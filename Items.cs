@@ -70,6 +70,7 @@ class ItemCatalog
   public const int STAFF = 7;
   public const int MACE = 18;
   public const int WARAXE = 22;
+  public const int WARHAMMER = 38;
 
   public const int ROBES = 8;
   public const int LEATHER_ARMOUR = 9;
@@ -103,6 +104,7 @@ class ItemCatalog
   public const int CORRODED_HELM = 33;
   public const int CORRODED_BUCKLER = 34;
   public const int CORRODED_TOWER_SHIELD = 35;
+  public const int CORRODED_WARHAMMER = 39;
 
   public const int WOLF_FGN = 36;
   public const int WAND_OF_LIGHT = 37;
@@ -133,6 +135,7 @@ class ItemCatalog
     BUCKLER => new() { Id = BUCKLER, Name = "Buckler", Type = ItemType.Shield, Value = 40, ACMod = 1, UseableBy = NONCASTER, DmgType = Element.None },
     TOWER_SHIELD => new() { Id = TOWER_SHIELD, Name = "Tower Shield", Type = ItemType.Shield, Value = 100, ACMod = 2, UseableBy = FIGHTER, DmgType = Element.None },
     MACE => new() { Id = MACE, Name = "Mace", Type = ItemType.Weapon, Value = 60, DamageDie = 8, NumDamageDice = 1, UseableBy = NONCASTER, DmgType = Element.Blunt },
+    WARHAMMER => new() { Id = MACE, Name = "Warhammer", Type = ItemType.Weapon, Value = 90, DamageDie = 3, NumDamageDice = 3, UseableBy = NONCASTER, DmgType = Element.Blunt },
     SHORTBOW => new() { Id = SHORTBOW, Name = "Shortbow", Type = ItemType.Bow, Value = 50, DamageDie = 6, NumDamageDice = 1, UseableBy = NONCASTER, DmgType = Element.Piercing },
     LONGBOW => new() { Id = LONGBOW, Name = "Longbow", Type = ItemType.Bow, Value = 100, DamageDie = 8, NumDamageDice = 1, UseableBy = Role.Warrior | Role.Archer, DmgType = Element.Piercing },
     ARROW => new() { Id = ARROW, Name = "Arrow", Type = ItemType.Ammunition, Value = 2, UseableBy = NONCASTER, Useable = true, Stackable = true, DmgType = Element.Piercing },
@@ -152,7 +155,8 @@ class ItemCatalog
     CORRODED_BUCKLER => new() { Id = CORRODED_BUCKLER, Name = "Corroded Buckler", Type = ItemType.Shield, Value = 10, ACMod = 0, UseableBy = NONCASTER, DmgType = Element.None },
     CORRODED_TOWER_SHIELD => new() { Id = CORRODED_TOWER_SHIELD, Name = "Corroded Tower Shield", Type = ItemType.Shield, Value = 25, ACMod = 1, UseableBy = FIGHTER, DmgType = Element.None },
     CORRODED_MACE => new() { Id = CORRODED_MACE, Name = "Corroded Mace", AttackBonus = -1, Type = ItemType.Weapon, Value = 15, DamageDie = 4, NumDamageDice = 1, UseableBy = NONCASTER, DmgType = Element.Blunt },
-
+    CORRODED_WARHAMMER => new() { Id = MACE, Name = "Corroded Warhammer", Type = ItemType.Weapon, Value = 45, DamageDie = 5, NumDamageDice = 1, UseableBy = NONCASTER, DmgType = Element.Blunt },
+    
     _ when UniqueItems.TryGetValue(id, out var item) => item,
     _ => throw new Exception($"Item {id} is not defined!")
   };
