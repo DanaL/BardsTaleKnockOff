@@ -54,7 +54,7 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
     int count = slot.Count;
     int charges = slot.Charges;
     int price = item.Value * count;
-    if (item.Value > character.Gold)
+    if (price > character.Gold)
     {
       _status = $"{character.Name} cannot afford that!";
       ScrollToCursor();
