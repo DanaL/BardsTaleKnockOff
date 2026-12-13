@@ -81,7 +81,7 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
     if ((dmgType & Vulnerabilities) != Element.None)
     {
       dmg *= 2;
-      s += "The attack is extra vicious! ";
+      s += "The attack was extra vicious! ";
     }
 
     HP = int.Max(HP - dmg, 0);
