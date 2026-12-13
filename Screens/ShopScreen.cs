@@ -17,6 +17,12 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
 {
   const int VISIBLE_ROWS = 20;
 
+  bool HasFooter => _status != "" || AnyCannotUse();
+  int VisibleRows => HasFooter ? VISIBLE_ROWS - 1 : VISIBLE_ROWS;
+
+  bool AnyCannotUse() =>
+    inventory.Any(s => !ItemCatalog.Item(s.Id).UseableBy.HasFlag(character.Role));
+
   string _status = "";
   int _cursor = 0;
   int _scrollTop = 0;
@@ -51,10 +57,12 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
     if (item.Value > character.Gold)
     {
       _status = $"{character.Name} cannot afford that!";
+      ScrollToCursor();
     }
     else if (character.InventoryFull)
     {
       _status = "Their inventory is full!";
+      ScrollToCursor();
     }
     else
     {
@@ -70,8 +78,7 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
       {
         inventory.Remove(slot);
         app.GameState.ShoppeInventory.Remove(slot);
-        if (_cursor >= inventory.Count)
-          MoveCursor(-1);
+        MoveCursor(_cursor >= inventory.Count ? -1 : 0);
       }
     }
   }
@@ -80,12 +87,18 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
   {
     _status = "";
     _cursor = Math.Clamp(_cursor + delta, 0, inventory.Count - 1);
-    // Scroll just enough to keep the selected row in view.
+    ScrollToCursor();
+  }
+
+  // Scroll just enough to keep the selected row in view.
+  void ScrollToCursor()
+  {
+    int rows = VisibleRows;
     if (_cursor < _scrollTop)
       _scrollTop = _cursor;
-    else if (_cursor >= _scrollTop + VISIBLE_ROWS)
-      _scrollTop = _cursor - VISIBLE_ROWS + 1;
-    _scrollTop = Math.Clamp(_scrollTop, 0, Math.Max(0, inventory.Count - VISIBLE_ROWS));
+    else if (_cursor >= _scrollTop + rows)
+      _scrollTop = _cursor - rows + 1;
+    _scrollTop = Math.Clamp(_scrollTop, 0, Math.Max(0, inventory.Count - rows));
   }
 
   public void Draw(GameUI ui)
@@ -95,10 +108,11 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
     
     if (!character.InventoryFull)
     {
-      highlight = _cursor + 2;
-      bool anyCannotUse = false;
-      foreach (var invSlot in inventory)
+      highlight = _cursor - _scrollTop + 2;
+      int end = Math.Min(_scrollTop + VisibleRows, inventory.Count);
+      for (int i = _scrollTop; i < end; i++)
       {
+        InvSlot invSlot = inventory[i];
         Item item = ItemCatalog.Item(invSlot.Id);
         int price = item.Value * invSlot.Count;
         string s = item.Name;
@@ -107,19 +121,15 @@ class PurchaseScreen(App app, Character character, List<InvSlot> inventory) : IS
         s += $" - ${price}";
 
         if (!item.UseableBy.HasFlag(character.Role)) 
-        {
           s += " *";
-          anyCannotUse = true;
-        }
 
         lines.Add(s);
       }
 
-      if (anyCannotUse)
-        lines.AddRange("", "* cannot use");
-
-      if (!string.IsNullOrWhiteSpace(_status))
+      if (_status != "")
         lines.AddRange("", _status);
+      else if (AnyCannotUse())
+        lines.AddRange("", "* cannot use");
     }
     else
     {
