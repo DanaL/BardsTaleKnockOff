@@ -136,7 +136,6 @@ class PortalScreen(App app, string portal) : IScreen
         break;
       case "WizTowerExit":
         desc.AddRange("Steps lead downward to the streets of Sarnath.", "", "Take the stairs? (y/n)");
-        ui.DrawDungeonView(app.GameState);
         break;
       case "DungeonEntrance":
         desc.AddRange("Ancient worn steps lead downward into the unspeakable darkness and danger below Sarnath.", "", "Take the stairs? (y/n)");
