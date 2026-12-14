@@ -241,7 +241,7 @@ class ChangeClassScreen(App app, Character c, HashSet<Role> options) : IScreen
         app.Screens.Pop();
         app.Screens.Push(new PopupScreen(app, $"{c.Name} has begun studying Sorcery!"));
         break;
-      case SDL_Scancode.SDL_SCANCODE_W:
+      case SDL_Scancode.SDL_SCANCODE_N:
         ChangeToNecromancer();
         app.Screens.Pop();
         app.Screens.Push(new PopupScreen(app, $"{c.Name} has begun studying Necromancy!"));

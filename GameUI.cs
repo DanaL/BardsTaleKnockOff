@@ -74,13 +74,20 @@ unsafe class GameUI
   static readonly Rgb PictureBackground = new(20, 20, 24);
   static readonly Rgb PictureCaption = new(200, 200, 206);
 
-  // Roster column positions, relative to the left of the roster's text area.
-  const int ColName = 12;
-  const int ColAC = 112;
-  const int ColHP = 136;
-  const int ColMP = 176;
-  const int ColConditions = 216;
-  const int ColClass = 276;
+  // Roster column positions, relative to the left of the roster's text area
+  // (328 px wide). Widths in m5x7: a 15-letter name is ~80-90 px, "-30" 18,
+  // "999/999" 40, "POSSESSED" 54, "Necromancer" 64. Measured widths include
+  // a 1 px trailing blank, so a 2 px step leaves a 3 px visible gap.
+  const int ColName = 11;
+  const int ColAC = 98;
+  const int ColHP = 118;
+  const int ColMP = 160;
+  const int ColConditions = 202;
+  const int ColClass = 263;
+  const int NameWidth = ColAC - ColName - 2;
+
+  // The roster uses less side padding than other panels, to fit the columns.
+  const int RosterPadX = 2;
 
   readonly SDL_Renderer* _renderer;
   readonly ViewRenderer _view;
@@ -295,7 +302,7 @@ unsafe class GameUI
     Frame(RosterRect);
     FillRect(RosterBackground, RosterRect);
 
-    int left = RosterRect.x + Padding;
+    int left = RosterRect.x + RosterPadX;
     int y = RosterRect.y + Padding;
 
     _text.Draw("Character", left, y, RosterHeading);
@@ -369,12 +376,21 @@ unsafe class GameUI
       return;
 
     int currHP = int.Max(0, b.HP);
-    _text.Draw(b.Name, left + ColName, y, RosterText);
+    _text.Draw(FitText(_text, b.Name, NameWidth), left + ColName, y, RosterText);
     _text.Draw(b.AC.ToString(), left + ColAC, y, RosterText);
     _text.Draw($"{currHP}/{b.MaxHP}", left + ColHP, y, RosterText);
     _text.Draw(b.MaxMP > 0 ? $"{b.MP}/{b.MaxMP}" : "-", left + ColMP, y, RosterText);
     _text.Draw(b.Condition, left + ColConditions, y, RosterText);
     _text.Draw(b.RoleName, left + ColClass, y, RosterText);
+  }
+
+  // Trim text from the end until it fits in width, so a long name made of
+  // wide letters doesn't run into the next column.
+  static string FitText(TextRenderer tr, string text, float width)
+  {
+    while (text.Length > 0 && tr.Measure(text) > width)
+      text = text[..^1];
+    return text;
   }
 
   void FillRect(Rgb colour, SDL_Rect r)
