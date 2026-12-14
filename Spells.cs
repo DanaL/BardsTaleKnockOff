@@ -52,6 +52,10 @@ class Spells
     new SpellInfo("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
     new SpellInfo("LOTR","Locate Traps", 1, 2, 3, SpellDuration.Short, SpellContext.Exploring, Role.Sorcerer, SpellTarget.None),
 
+    // Wizard
+    new SpellInfo("SUDE","Summon Dead", 1, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Necromancer, SpellTarget.None),
+    new SpellInfo("REDE","Repel Dead", 1, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Necromancer, SpellTarget.Monsters),
+
     // Trickster
     new SpellInfo("SOST","Soft Step", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Trickster, SpellTarget.None),
 
@@ -175,6 +179,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       case "PHBL":
         Phbl(caster, gs, spell.Cost);
         break;
+      case "REDE":
+        msgBuffer.AddRange(Rede(caster, monsterGroup, spell.Cost, rng, gs));
+        break;
       case "SCSI":
         caster.MP -= spell.Cost;
         string s = "You are ";
@@ -214,6 +221,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "STLI":
         Stli(caster, spell.Cost, gs);
+        break;
+      case "SUDE":
+        msgBuffer.Add(Sude(caster, spell.Cost, gs, rng));
         break;
       case "TRZP":
         Trzp(caster, spell.Cost, gs);
@@ -301,6 +311,25 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     }
   }
 
+  public List<string> Rede(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+    
+    if (foes[monsterGroup].Count == 0)
+      return [];
+    else if (!foes[monsterGroup].Monsters[0].HasFlag(MonsterFlag.Undead))
+    {
+      return [ "The spell fizzles!"];
+    }
+
+    int numDice = 5 + caster.Level - 1;
+    int dmg = 0;
+    for (int j = 0; j < numDice; j++)
+      dmg += rng.Next(8) + 1;
+    
+    return DmgGroupSpell(caster, monsterGroup, dmg, Element.Holy, "burnt", rng, gs);
+  }
+
   public static void Mysh(Character caster, GameState gs, int cost)
   {
     caster.MP -= cost;
@@ -339,6 +368,16 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     gs.Party.ClearLightSources();
     caster.MP -= cost;
     gs.Party.Buffs.Add(new TempBuff(Buff.SteelLight, gs.Turn + DURATION_SHORT, false));
+  }
+
+  string Sude(Character caster, int cost, GameState gs, Rng rng)
+  {
+    caster.MP -= cost;
+    Monsters mid = rng.Next(2) == 0 ? Monsters.Skeleton : Monsters.Skeleton;
+    Monster m = MonsterCatalog.Get(mid, rng);
+    gs.Party.Special = m;
+    
+    return $"{caster.FullName} summons {Util.ResolveName(m, false).ToLower()}.";
   }
 
   public List<string> Howa(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
@@ -424,13 +463,13 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return msgs;
   }
 
-  List<string> DmgGroupSpell(Character caster, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)
+  List<string> DmgGroupSpell(Character caster, int monsterGroup, int dmg, Element dmgType, string verb, Rng rng, GameState gs)
   {
     List<string> msgs = [];
-    for (int j = 0; j < foes[monsterGroup].Count; j++)    
+    // Loop backwards so we don't have to fuss about killed monsters
+    for (int j = foes[monsterGroup].Count - 1; j >= 0; j--)
     {
       var m = foes[monsterGroup].Monsters[j];
-      int dmg = rng.Next(dmgMin, dmgMax + 1);
       var save = m.RollSavingThrow(caster.MagicPower, rng);
       if (save == SaveResult.Success)
       {
@@ -455,13 +494,15 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Stfl(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgGroupSpell(caster, monsterGroup, 10, 40, Element.Lightning, "electrocuted", rng, gs);
+    int dmg = rng.Next(10, 41);
+    return DmgGroupSpell(caster, monsterGroup, dmg, Element.Lightning, "electrocuted", rng, gs);
   }
 
   public List<string> Wast(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgGroupSpell(caster, monsterGroup, 5, 20, Element.Force, "fried", rng, gs);
+    int dmg = rng.Next(5, 21);
+    return DmgGroupSpell(caster, monsterGroup, dmg, Element.Force, "fried", rng, gs);
   }
 
   List<string> DmgSingleTargetSpellScales(Character caster, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)

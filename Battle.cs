@@ -1049,9 +1049,6 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       return true;
     }
 
-    if (dmg > 0)
-      m.HP -= dmg;
-
     return false;
   }
 
