@@ -19,7 +19,7 @@ enum Lineage { Human, Orc, Dwarf, Gnome, Elf, Goblin }
 enum Role
 {
   Warrior = 1 << 0, Rogue = 1 << 1, Hunter = 1 << 2, Conjurer = 1 << 3, Magician = 1 << 4,
-  Sorcerer = 1 << 5, Wizard = 1 << 6, Trickster = 1 << 7, Archer = 1 << 8,
+  Sorcerer = 1 << 5, Necromancer = 1 << 6, Trickster = 1 << 7, Archer = 1 << 8,
   Paladin = 1 << 9
 }
 
@@ -57,7 +57,7 @@ class Character : IBeing
   public int ConjurerSpellLevel { get; set; } = 0;
   public int MagicianSpellLevel { get; set; } = 0;
   public int SorcererSpellLevel { get; set; } = 0;
-  public int WizardSpellLevel { get; set; } = 0;
+  public int NecromancerSpellLevel { get; set; } = 0;
   public int TricksterSpellLevel { get; set; } = 0;
   public int PaladinSpellLevel { get; set; } = 0;
 
@@ -76,7 +76,7 @@ class Character : IBeing
     Role.Warrior or Role.Paladin or Role.Archer => int.Max(1, 20 - Level),
     Role.Rogue or Role.Trickster => int.Max(1, 20 - Level / 2),
     Role.Hunter => int.Max(1, 17 - Level / 2),
-    Role.Conjurer or Role.Magician or Role.Sorcerer or Role.Wizard => int.Max(1, 20 - Level / 3),
+    Role.Conjurer or Role.Magician or Role.Sorcerer or Role.Necromancer => int.Max(1, 20 - Level / 3),
     _ => throw new Exception($"Unknown role: {Role}!"),
   };
 
@@ -275,7 +275,7 @@ class Character : IBeing
       switch (Role)
       {
         case Role.Sorcerer:
-        case Role.Wizard:
+        case Role.Necromancer:
           score += 3;
           break;
         case Role.Magician:
@@ -362,7 +362,7 @@ class Character : IBeing
           AbilityPoints += 1;
         break;
       case Role.Sorcerer:
-      case Role.Wizard:
+      case Role.Necromancer:
         newHP = rng.Next(1, 7);
         if (nextLevel % 4 == 0)
           AbilityPoints += 1;
@@ -401,7 +401,7 @@ class XPTable
     Role.Warrior or Role.Paladin or Role.Archer => _fighterXP,
     Role.Rogue or Role.Hunter or Role.Trickster => _rogueXP,
     Role.Conjurer or Role.Magician => _magicianXP,
-    Role.Sorcerer or Role.Wizard => _sorcererXP,
+    Role.Sorcerer or Role.Necromancer => _sorcererXP,
     _ => throw new Exception($"Unknown role: {role}!"),
   };
 
@@ -412,7 +412,7 @@ class XPTable
     Role.Warrior or Role.Paladin or Role.Archer or Role.Rogue
       or Role.Hunter or Role.Trickster => level > 12 ? level * 200_000 : XPForLevel(role, level),
     Role.Conjurer or Role.Magician => level > 12 ? level * 220_000 : XPForLevel(role, level),
-    Role.Sorcerer or Role.Wizard => level > 12 ? level * 300_000 : XPForLevel(role, level),
+    Role.Sorcerer or Role.Necromancer => level > 12 ? level * 300_000 : XPForLevel(role, level),
     _ => throw new Exception($"Unknown role: {role}!"),
   };
 }

@@ -1049,10 +1049,10 @@ class HedgeWizardScreen : IScreen
           else if (c.SorcererSpellLevel < 2)
             tooLowLevel = true;
           break;
-        case Role.Wizard:
-          if (c.WizardSpellLevel >= 2 && !knowsEscape)
+        case Role.Necromancer:
+          if (c.NecromancerSpellLevel >= 2 && !knowsEscape)
             canLearn.Add((j, c));
-          else if (c.WizardSpellLevel < 2)
+          else if (c.NecromancerSpellLevel < 2)
             tooLowLevel = true;
           break;
       }

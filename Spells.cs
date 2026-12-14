@@ -66,7 +66,7 @@ class Spells
 
   // Miscellaneous
   static SpellInfo _flee= new("FLEE","Ebenezum's Escape", 2, 5, 0, SpellDuration.NA, SpellContext.Combat, 
-      Role.Sorcerer | Role.Trickster | Role.Conjurer | Role.Wizard | Role.Magician, SpellTarget.None);
+      Role.Sorcerer | Role.Trickster | Role.Conjurer | Role.Necromancer | Role.Magician, SpellTarget.None);
 
   public static List<SpellInfo> SpellsFor(Character c)
   {
@@ -75,7 +75,7 @@ class Spells
     spells.AddRange(_spells.Where(s => (s.Role & Role.Conjurer) == Role.Conjurer && s.Level <= c.ConjurerSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Magician) == Role.Magician && s.Level <= c.MagicianSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Sorcerer) == Role.Sorcerer && s.Level <= c.SorcererSpellLevel));
-    spells.AddRange(_spells.Where(s => (s.Role & Role.Wizard) == Role.Wizard && s.Level <= c.WizardSpellLevel));
+    spells.AddRange(_spells.Where(s => (s.Role & Role.Necromancer) == Role.Necromancer && s.Level <= c.NecromancerSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Trickster) == Role.Trickster && s.Level <= c.TricksterSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Paladin) == Role.Paladin && s.Level <= c.PaladinSpellLevel));
 

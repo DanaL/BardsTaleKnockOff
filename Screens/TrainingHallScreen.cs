@@ -130,8 +130,8 @@ class LearnSpellsScreen(App app, Character c) : IScreen
             case Role.Sorcerer:
               c.SorcererSpellLevel += 1;
               break;
-            case Role.Wizard:
-              c.WizardSpellLevel += 1;
+            case Role.Necromancer:
+              c.NecromancerSpellLevel += 1;
               break;
             case Role.Trickster:
               c.TricksterSpellLevel += 1;
@@ -150,7 +150,7 @@ class LearnSpellsScreen(App app, Character c) : IScreen
     Role.Conjurer => c.ConjurerSpellLevel,
     Role.Magician => c.MagicianSpellLevel,
     Role.Sorcerer => c.SorcererSpellLevel,
-    Role.Wizard => c.WizardSpellLevel,
+    Role.Necromancer => c.NecromancerSpellLevel,
     Role.Trickster => c.TricksterSpellLevel,
     Role.Paladin => c.PaladinSpellLevel,
     _ => int.MaxValue
@@ -242,9 +242,9 @@ class ChangeClassScreen(App app, Character c, HashSet<Role> options) : IScreen
         app.Screens.Push(new PopupScreen(app, $"{c.Name} has begun studying Sorcery!"));
         break;
       case SDL_Scancode.SDL_SCANCODE_W:
-        ChangeToWizard();
+        ChangeToNecromancer();
         app.Screens.Pop();
-        app.Screens.Push(new PopupScreen(app, $"{c.Name} has begun studying Wizardry!"));
+        app.Screens.Push(new PopupScreen(app, $"{c.Name} has begun studying Necromancy!"));
         break;
     }
   }
@@ -273,11 +273,11 @@ class ChangeClassScreen(App app, Character c, HashSet<Role> options) : IScreen
     c.XP = 0;
   }
 
-  void ChangeToWizard()
+  void ChangeToNecromancer()
   {
-    c.Role = Role.Wizard;
+    c.Role = Role.Necromancer;
     c.Level = 1;
-    c.WizardSpellLevel = 1;
+    c.NecromancerSpellLevel = 1;
     c.XP = 0;
   }
 
@@ -325,7 +325,7 @@ class ChangeClassScreen(App app, Character c, HashSet<Role> options) : IScreen
         Role.Archer => (SDL_Scancode.SDL_SCANCODE_A, "A) Archer"),
         Role.Conjurer => (SDL_Scancode.SDL_SCANCODE_C, "C) Conjurer"),
         Role.Magician => (SDL_Scancode.SDL_SCANCODE_M, "M) Magician"),
-        Role.Wizard => (SDL_Scancode.SDL_SCANCODE_W, "W) Wizard"),
+        Role.Necromancer => (SDL_Scancode.SDL_SCANCODE_W, "N) Necromancer"),
         Role.Sorcerer => (SDL_Scancode.SDL_SCANCODE_S, "S) Sorcerer"),
         _ => throw new Exception($"Hmm {role} can't chance classes...")
       };
@@ -447,7 +447,7 @@ class TrainingHallServicesScreen(App app, Character c) : IScreen
     Role.Conjurer => c.ConjurerSpellLevel < c.MaxSpellLevel,
     Role.Magician => c.MagicianSpellLevel < c.MaxSpellLevel,
     Role.Sorcerer => c.SorcererSpellLevel < c.MaxSpellLevel,
-    Role.Wizard => c.WizardSpellLevel < c.MaxSpellLevel,
+    Role.Necromancer => c.NecromancerSpellLevel < c.MaxSpellLevel,
     Role.Trickster => c.TricksterSpellLevel < c.MaxSpellLevel,
     _ => false,
   };
@@ -551,31 +551,31 @@ class TrainingHallServicesScreen(App app, Character c) : IScreen
           roles.Add(Role.Magician);
         if (c.ConjurerSpellLevel >= 3 && SorcererAvailable(c))
           roles.Add(Role.Sorcerer);
-        if (c.ConjurerSpellLevel >= 3 && WizardAvailable(c))
-          roles.Add(Role.Wizard);
+        if (c.ConjurerSpellLevel >= 3 && NecromancerAvailable(c))
+          roles.Add(Role.Necromancer);
         break;
       case Role.Magician:        
         if (c.MagicianSpellLevel >= 3 && c.ConjurerSpellLevel == 0)
           roles.Add(Role.Conjurer);
         if (c.MagicianSpellLevel >= 3 && SorcererAvailable(c))
           roles.Add(Role.Sorcerer);
-        if (c.MagicianSpellLevel >= 3 && WizardAvailable(c))
-          roles.Add(Role.Wizard);
+        if (c.MagicianSpellLevel >= 3 && NecromancerAvailable(c))
+          roles.Add(Role.Necromancer);
         break;
       case Role.Sorcerer:
         if (c.SorcererSpellLevel >= 3 && c.MagicianSpellLevel == 0)
           roles.Add(Role.Magician);
         if (c.SorcererSpellLevel >= 3 && c.ConjurerSpellLevel == 0)
           roles.Add(Role.Conjurer);
-        if (c.SorcererSpellLevel >= 3 && WizardAvailable(c))
-          roles.Add(Role.Wizard);
+        if (c.SorcererSpellLevel >= 3 && NecromancerAvailable(c))
+          roles.Add(Role.Necromancer);
         break;
-      case Role.Wizard:
-        if (c.WizardSpellLevel >= 3 && c.MagicianSpellLevel == 0)
+      case Role.Necromancer:
+        if (c.NecromancerSpellLevel >= 3 && c.MagicianSpellLevel == 0)
           roles.Add(Role.Magician);
-        if (c.WizardSpellLevel >= 3 && c.ConjurerSpellLevel == 0)
+        if (c.NecromancerSpellLevel >= 3 && c.ConjurerSpellLevel == 0)
           roles.Add(Role.Conjurer);
-        if (c.WizardSpellLevel >= 3 && SorcererAvailable(c))
+        if (c.NecromancerSpellLevel >= 3 && SorcererAvailable(c))
           roles.Add(Role.Sorcerer);
         break;
     }
@@ -593,28 +593,28 @@ class TrainingHallServicesScreen(App app, Character c) : IScreen
       return true;
     else if (c.MagicianSpellLevel >= 3)
       return true;
-    else if (c.WizardSpellLevel >= 3)
+    else if (c.NecromancerSpellLevel >= 3)
       return true;
 
     return false;
   }
 
-  // You can switch to wizard if you haven't been one before and you 
-  // have at least 3 spell levels in 2 other caster classes
-  static bool WizardAvailable(Character c)
+  // In BT1, you needed 3rd level spells in two other spellcaster
+  // classes but since SOT is a shorter game I'm going to lift that
+  // restriction so Necromancers will basically act like Sorcerers
+  // in that regard
+  static bool NecromancerAvailable(Character c)
   {
-    if (c.WizardSpellLevel > 0)
-      return false;
+    if (c.NecromancerSpellLevel > 0)
+      return false;      
+    else if (c.ConjurerSpellLevel >= 3)
+      return true;
+    else if (c.MagicianSpellLevel >= 3)
+      return true;
+    else if (c.NecromancerSpellLevel >= 3)
+      return true;
 
-    int n = 0;
-    if (c.ConjurerSpellLevel >= 3)
-      ++n;
-    if (c.MagicianSpellLevel >= 3)
-      ++n;
-    if (c.WizardSpellLevel >= 3)
-      ++n;
-
-    return n >= 2;
+    return false;
   }
 }
 

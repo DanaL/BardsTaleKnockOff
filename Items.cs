@@ -110,10 +110,10 @@ class ItemCatalog
   public const int WAND_OF_LIGHT = 37;
 
   const Role ALL = Role.Warrior | Role.Rogue | Role.Hunter | Role.Conjurer | Role.Magician
-                      | Role.Sorcerer | Role.Wizard | Role.Trickster | Role.Archer | Role.Paladin;
+                      | Role.Sorcerer | Role.Necromancer | Role.Trickster | Role.Archer | Role.Paladin;
   const Role NONCASTER = Role.Warrior | Role.Rogue | Role.Hunter | Role.Trickster | Role.Archer | Role.Paladin;
   const Role FIGHTER = Role.Warrior | Role.Archer | Role.Paladin;
-  const Role MAGE = Role.Conjurer | Role.Magician | Role.Sorcerer | Role.Wizard | Role.Trickster;
+  const Role MAGE = Role.Conjurer | Role.Magician | Role.Sorcerer | Role.Necromancer | Role.Trickster;
 
   public static Item Item(int id) => id switch
   {

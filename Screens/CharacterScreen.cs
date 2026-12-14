@@ -202,7 +202,7 @@ class CharacterScreen(App app, PartySlot slot) : IScreen, IPartyPickScreen
     {
       lines.AddRange("", "Spells:");      
       lines.Add($"Conjurer: {c.ConjurerSpellLevel}   Magician: {c.MagicianSpellLevel}");
-      lines.Add($"Sorcerer: {c.SorcererSpellLevel}   Wizard: {c.WizardSpellLevel}");
+      lines.Add($"Sorcerer: {c.SorcererSpellLevel}   Wizard: {c.NecromancerSpellLevel}");
     }
     
     lines.AddRange("", "", "", "", "", "I) View inventory", "P) Pool good");
