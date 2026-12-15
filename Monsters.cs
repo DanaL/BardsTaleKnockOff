@@ -75,7 +75,7 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
 
     if ((dmgType & Resistances) != Element.None)
     {
-      dmg /= 2;
+      dmg = int.Max(1, dmg / 2);
       s += "The attack seems less effective! ";
     }
     if ((dmgType & Vulnerabilities) != Element.None)

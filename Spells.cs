@@ -406,7 +406,6 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         dmg = int.Max(1, dmg / 2);
       }
       
-      
       List<string> msgs = [ $"{n.Capitalize()} is burnt for {dmg} hp!" ];
       Queue<string> q = new();
       battle.DamageMonster(monsterGroup, targetNum, dmg, Element.Holy, gs, q);
@@ -478,7 +477,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       }
       else if (save == SaveResult.Partial)
       {
-        dmg /= 2;
+        dmg = int.Max(1, dmg / 2);
       }
 
       Queue<string> q = new();
