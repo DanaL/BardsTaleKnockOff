@@ -35,7 +35,8 @@ enum Element
   Piercing        = 0b0000000001000000,
   Holy            = 0b0000000010000000,
   Force           = 0b0000000100000000,
-  Psychic         = 0b0000001000000000
+  Psychic         = 0b0000001000000000,
+  Necrotic        = 0b0000010000000000,
 }
 
 record struct TempBuff(Buff Buff, ulong ExpiresOn, bool CombatOnly);

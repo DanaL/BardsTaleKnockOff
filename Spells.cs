@@ -50,6 +50,8 @@ class Spells
     new SpellInfo("MYSH","Mystic Shield", 3, 6, 0, SpellDuration.Medium, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
     new SpellInfo("OGST","Ogre Strength", 3, 6, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
     new SpellInfo("STFL","Star Flare", 3, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new SpellInfo("SPTO","Spectre Touch", 4, 8, 70, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new SpellInfo("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
 
     // Sorcerer
     new SpellInfo("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -125,6 +127,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           if (!target.Buffs.Any(b => b.Buff == Buff.BattleSkill))
             target.Buffs.Add(new TempBuff(Buff.BattleSkill, ulong.MaxValue, true));
         }
+        break;
+      case "DRBR":
+        msgBuffer.AddRange(Drbr(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "FLEE":
         caster.MP -= spell.Cost;
@@ -235,6 +240,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         caster.MP -= spell.Cost;
         if (!gs.Party.Buffs.Any(b => b.Buff == Buff.SoftStep))
           gs.Party.Buffs.Add(new TempBuff(Buff.SoftStep, gs.Turn + DURATION_MEDIUM, false));
+        break;
+      case "SPTO":
+        msgBuffer.AddRange(Spto(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "STFL":
         msgBuffer.AddRange(Stfl(caster, monsterGroup, spell.Cost, rng, gs));
@@ -572,4 +580,18 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     caster.MP -= cost;
     return DmgSingleTargetSpellScales(caster, monsterGroup, 2, 8, Element.Psychic, "blasted", rng, gs);    
   }
+
+  public List<string> Spto(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+    return DmgSingleTargetSpellScales(caster, monsterGroup, 15, 60, Element.Necrotic, "drained", rng, gs);    
+  }
+
+  public List<string> Drbr(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+    int dmg = rng.Next(11, 45);
+    return DmgGroupSpell(caster, monsterGroup, dmg, Element.Fire, "burnt", rng, gs);
+  }
+
 }
