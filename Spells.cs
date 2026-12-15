@@ -35,6 +35,9 @@ class Spells
     new SpellInfo("LEVI","Levitation", 3, 5, 0, SpellDuration.Short, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
     new SpellInfo("WAST","Warstrike", 3, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
 
+    new SpellInfo("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
+    new SpellInfo("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
+
     // Magician
     new SpellInfo("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
     new SpellInfo("AIAR","Air Armour", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.Self),
@@ -126,6 +129,20 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       case "FLEE":
         caster.MP -= spell.Cost;
         throw new AbortBattleException(caster.Name);
+      case "FLRE":
+        if (target is not null && target.Condition != "DEAD")
+        {
+          caster.MP -= spell.Cost;
+          int hp = rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7);
+          target.HP = int.Min(target.HP + hp, target.MaxHP);
+          msgBuffer.Add($"{target.Name} is healed for {hp} hp.");
+          if (target.Condition == "POISONED")
+          {
+            target.Condition = "";
+            msgBuffer.Add($"{target.Name} is no longer poisoned.");
+          }
+        }
+        break;
       case "FRFO":
         msgBuffer.AddRange(FreezeFoes(caster, monsterGroup, spell.Cost, rng));
         break;
@@ -134,6 +151,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "HYIM":
         Hyim(caster, monsterGroup, spell.Cost, rng, gs);
+        break;
+      case "INWO":
+        Inwo(caster, spell.Cost, gs, rng);
         break;
       case "MACO":
         caster.MP -= spell.Cost;
@@ -298,6 +318,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     }
 
     return msgs;
+  }
+
+  string Inwo(Character caster, int cost, GameState gs, Rng rng)
+  {
+    caster.MP -= cost;
+    gs.Party.Special = MonsterCatalog.Get(Monsters.Wolf, rng);
+    
+    return $"{caster.FullName} conjures a wolf!";
   }
 
   public static void Phbl(Character caster, GameState gs, int cost)
