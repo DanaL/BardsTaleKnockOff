@@ -44,7 +44,7 @@ class Spells
     new("STLI","Steel Light", 1, 3, 2, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),    
     new("SCSI","Scry Site", 1, 2, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
     new("HOWA","Holy Water", 2, 4, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
-    new("WIST","Wither Strike", 2, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("ALAC", "Aurum's Alacrity", 2, 5, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.FullParty),
     new("MAGA","Mage Gaunlets", 2, 5, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
     new("AREN","Area Enchant", 2, 5, 3, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),
     new("MYSH","Mystic Shield", 3, 6, 0, SpellDuration.Medium, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
@@ -116,6 +116,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         caster.MP -= spell.Cost;
         if (!caster.Buffs.Any(b => b.Buff == Buff.AirArmour))
           caster.Buffs.Add(new TempBuff(Buff.AirArmour, ulong.MaxValue, true));
+        break;
+      case "ALAC":
+        Alacrity(caster, gs, spell.Cost);
         break;
       case "AREN":        
         caster.MP -= spell.Cost;
@@ -272,9 +275,6 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       case "WAST":
         msgBuffer.AddRange(Wast(caster, monsterGroup, spell.Cost, rng, gs));
         break;
-      case "WIST":
-        msgBuffer.AddRange(Wist(caster, monsterGroup, spell.Cost, rng));
-        break;
       case "WOHL":
         if (target is not null && target.Condition != "DEAD")
         {
@@ -387,6 +387,16 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return DmgGroupSpell(caster, monsterGroup, dmg, Element.Holy, "burnt", rng, gs);
   }
 
+  public static void Alacrity(Character caster, GameState gs, int cost)
+  {
+    caster.MP -= cost;
+
+    foreach (IBeing b in gs.Party.ActiveMembers())
+    {
+      b.Buffs.Add(new TempBuff(Buff.Alacrity, ulong.MaxValue, true));
+    }
+  }
+
   public static void Mysh(Character caster, GameState gs, int cost)
   {
     caster.MP -= cost;
@@ -489,30 +499,6 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       {
         msgs.Add($"{m.Name.DefArticle().Capitalize()} slows down!");
         m.Buffs.Add(new(Buff.FreezeFoe, ulong.MaxValue, true));
-      }
-    }
-
-    return msgs;
-  }
-
-  // Ugh I should bring the WIST for PCs and WIST for monsters more in line...
-  public List<string> Wist(Character caster, int monsterGroup, int cost, Rng rng)
-  {
-    List<string> msgs = [];
-
-    caster.MP -= cost;
-    if (foes[monsterGroup].Count > 0)
-    {
-      int targetNum = rng.Next(foes[monsterGroup].Count);
-      Monster m = foes[monsterGroup].Monsters[targetNum];
-      if (m.RollSavingThrow(caster.MagicPower, rng) == SaveResult.Success)
-      {
-        msgs.Add($"But {m.Name.DefArticle()} resists!");
-      }
-      else
-      {
-        msgs.Add($"{m.Name.DefArticle().Capitalize()} is withered!");
-        m.Condition = "OLD";
       }
     }
 

@@ -88,7 +88,10 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     }
     if (gs.Party.Special is Monster m && m.Condition == "POSSESSED")
     {
-      _actions.Enqueue(new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1, PartySlot.None, null, -1, null), rng.Next(1, 21));
+      int initiaive = rng.Next(1, 21);
+      if (m.Buffs.Any(b => b.Buff == Buff.Alacrity))
+        initiaive += 5;
+      _actions.Enqueue(new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1, PartySlot.None, null, -1, null), -initiaive);
     }
 
     int advInitiative = 1000; // groups advancing always happens after everyone else has acted
@@ -1088,6 +1091,10 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
   int Initiative(Character c)
   {
     int roll = rng.Next(20) + 1 + Character.StatToMod(c.Dex);
+
+    if (c.Buffs.Any(b => b.Buff == Buff.Alacrity))
+       roll += 5;
+
     switch (c.Role)
     {
       case Role.Rogue:
@@ -1100,7 +1107,6 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     return -roll;
   }
 }
-
 
 // Bonuses an attacker gets from its buffs. Damage includes dice rolls (Vorpal
 // Plating, Mage Gauntlets), so get a fresh AttackMods for each swing.

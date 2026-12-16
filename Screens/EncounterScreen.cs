@@ -581,6 +581,8 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       foreach (var buff in c.Buffs)
       {
         if (buff.Buff == Buff.BattleSkill)
+          buffs.Add("Alacrity");
+        else if (buff.Buff == Buff.BattleSkill)
           buffs.Add("Battleskill");
         else if (buff.Buff == Buff.OgreStrength)
           buffs.Add("Ogre strength");
