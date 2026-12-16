@@ -18,31 +18,27 @@ class Traps
   public static List<string> Blades(GameState gs, Rng rng)
   {
     List<string> msgs = [ "A tripwire sets off blades!" ];
-
-    foreach (Character c in gs.Party.Members.OfType<Character>())
+    foreach (IBeing mem in gs.Party.ActiveMembers())
     {
-      if (c.Incapacitated)
-        continue;
-
       int dungeonDifficulty = gs.CurrLevel / 2;
       int rolls = 2 + 2 * dungeonDifficulty;
       int dmg = 0;
       for (int j = 0; j < rolls; j++)
         dmg += rng.Next(1, 9);
       
-      SaveResult save = c.RollSavingThrow(1 + dungeonDifficulty, rng);
+      SaveResult save = mem.RollSavingThrow(1 + dungeonDifficulty, rng);
       if (save == SaveResult.Success) 
       {
-        msgs.Add($"{c.Name} avoids the trap!");
+        msgs.Add($"{mem.Name} avoids the trap!");
         continue;
       }        
       else if (save == SaveResult.Partial)
       {
-        dmg /= 2;
+        dmg = int.Max(1, dmg / 2);
       }
 
-      msgs.Add($"{c.Name} is hit for {dmg} hp!");
-      string s = c.ReceiveDmg(dmg);
+      msgs.Add($"{mem.Name} is hit for {dmg} hp!");
+      string s = mem.ReceiveDmg(dmg);
       if (!string.IsNullOrEmpty(s))
         msgs.Add(s);
     }
@@ -53,24 +49,18 @@ class Traps
   public static List<string> Darts(Character? victim, GameState gs, Rng rng)
   {
     List<string> msgs = [];    
-    Character c;
+    IBeing c;
     if (victim is not null) 
     {
       c = victim;
     }
     else
     {
-      List<Character> pcs = [];
-      for (int j = 0; j < gs.Party.Members.Length; j++)
-      {
-        if (gs.Party.Members[j] is Character pc && !pc.Incapacitated)
-          pcs.Add(pc);
-      }
-
-      if (pcs.Count == 0)
+      List<IBeing> targets = gs.Party.ActiveMembers();
+      if (targets.Count == 0)
         return msgs;
 
-      c = pcs[rng.Next(pcs.Count)];
+      c = targets[rng.Next(targets.Count)];
     }
 
     msgs.Add($"A trap! Darts fly at {c.Name}!");
@@ -89,7 +79,7 @@ class Traps
     }        
     else if (save == SaveResult.Partial)
     {
-      dmg /= 2;
+      dmg = int.Max(1, dmg / 2);
     }
 
     msgs.Add($"They are hit for {dmg} hp!");
@@ -103,24 +93,18 @@ class Traps
   public static List<string> PoisonNeedles(Character? victim, GameState gs, Rng rng)
   {
     List<string> msgs = [];    
-    Character c;
+    IBeing c;
     if (victim is not null) 
     {
       c = victim;
     }
     else
     {
-      List<Character> pcs = [];
-      for (int j = 0; j < gs.Party.Members.Length; j++)
-      {
-        if (gs.Party.Members[j] is Character pc && !pc.Incapacitated)
-          pcs.Add(pc);
-      }
-
-      if (pcs.Count == 0)
+      List<IBeing> targets = gs.Party.ActiveMembers();
+      if (targets.Count == 0)
         return msgs;
 
-      c = pcs[rng.Next(pcs.Count)];
+      c = targets[rng.Next(targets.Count)];
     }
 
     msgs.Add($"A trap! Poison needles shoot at {c.Name}!");
@@ -139,7 +123,7 @@ class Traps
     }        
     else if (save == SaveResult.Partial)
     {
-      dmg /= 2;
+      dmg = int.Max(1, dmg / 2);
     }
 
     msgs.Add($"They are hit for {dmg} hp!");
