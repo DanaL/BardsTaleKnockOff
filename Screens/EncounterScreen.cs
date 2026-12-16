@@ -566,7 +566,34 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       string n = c.Name;
       if (c.Buffs.Any(b => b.Buff == Buff.Hiding))
         n += " (hiding)";
-      lines.AddRange($"{n} has these actions available:", "", "", "", "", "");
+      n += ":";
+
+      lines.Add(n);
+      string n2 = "";
+      if (c.EquippedBow is not null)
+        n2 += $"{c.EquippedBow.Name.Capitalize()} equipped. ";      
+      if (c.EquippedWeapon is not null)
+        n2 += $"{c.EquippedWeapon.Name.Capitalize()} in hand.";
+      if (!string.IsNullOrEmpty(n2))
+        lines.AddRange("", n2, "");
+      
+      List<string> buffs = [];
+      foreach (var buff in c.Buffs)
+      {
+        if (buff.Buff == Buff.BattleSkill)
+          buffs.Add("Battleskill");
+        else if (buff.Buff == Buff.OgreStrength)
+          buffs.Add("Ogre strength");
+        else if (buff.Buff == Buff.MageGauntlets)
+          buffs.Add("Mage gauntlets");
+        else if (buff.Buff == Buff.VorpalPlating)
+          buffs.Add("Vorpal plating");
+      }
+      if (buffs.Count > 0)
+        lines.Add(string.Join("; ", buffs));
+
+      while (lines.Count < 8)
+        lines.Add("");
 
       bool foesInMelee = _foes[0].Distance == 10;
       bool charInMelee = _partySlot is PartySlot.Slot1 or PartySlot.Slot2 or PartySlot.Slot3;
