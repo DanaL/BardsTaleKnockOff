@@ -20,7 +20,7 @@ record StatusIcons(Flame Light, bool Shoe, bool Eye, Dir Facing, bool Shield, bo
 
 enum Buff { AirArmour, AreaEnchant, BattleSkill, Compass, Defending, EbenezumEscape, FreezeFoe, MageFlame, LocateTraps, 
             Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, Hiding, Hypnotized, Invisibility, MageGauntlets, 
-            PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating }
+            PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating, ShadowStrike }
 
 [Flags]
 enum Element

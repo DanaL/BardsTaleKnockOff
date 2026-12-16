@@ -20,58 +20,58 @@ record SpellInfo(string Code, string Name, int Level, int Cost, int Range, Spell
 class Spells
 {
   public static SpellInfo Smite = new("SMTE","Smite", 1, 3, 10, SpellDuration.NA, SpellContext.Combat, Role.Paladin, SpellTarget.Monsters);
-
+  
   static List<SpellInfo> _spells = [
     // Conjurer
-    new SpellInfo("MAFL","Mage Flame", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new SpellInfo("ARFI","Arc Fire", 1, 3, 30, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
-    new SpellInfo("SOSH","Sorcerer Shield", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.Self),
-    new SpellInfo("TRZP","Trap Zap", 1, 2, 3, SpellDuration.NA, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new SpellInfo("FRFO","Freeze Foes", 2, 3, 90, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
-    new SpellInfo("MACO","Magic Compass", 2, 3, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new SpellInfo("BASK","Battleskill", 2, 4, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.PartyMember),
-    new SpellInfo("WOHL","Word of Healing", 2, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
-    new SpellInfo("LERE","Lesser Revelation", 3, 5, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new SpellInfo("LEVI","Levitation", 3, 5, 0, SpellDuration.Short, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new SpellInfo("WAST","Warstrike", 3, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
+    new("MAFL","Mage Flame", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("ARFI","Arc Fire", 1, 3, 30, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
+    new("SOSH","Sorcerer Shield", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.Self),
+    new("TRZP","Trap Zap", 1, 2, 3, SpellDuration.NA, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("FRFO","Freeze Foes", 2, 3, 90, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
+    new("MACO","Magic Compass", 2, 3, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("BASK","Battleskill", 2, 4, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.PartyMember),
+    new("WOHL","Word of Healing", 2, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
+    new("LERE","Lesser Revelation", 3, 5, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("LEVI","Levitation", 3, 5, 0, SpellDuration.Short, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("WAST","Warstrike", 3, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
 
-    new SpellInfo("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
-    new SpellInfo("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
+    new("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
+    new("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
 
     // Magician
-    new SpellInfo("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
-    new SpellInfo("AIAR","Air Armour", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.Self),
-    new SpellInfo("STLI","Steel Light", 1, 3, 2, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),    
-    new SpellInfo("SCSI","Scry Site", 1, 2, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
-    new SpellInfo("HOWA","Holy Water", 2, 4, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
-    new SpellInfo("WIST","Wither Strike", 2, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
-    new SpellInfo("MAGA","Mage Gaunlets", 2, 5, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
-    new SpellInfo("AREN","Area Enchant", 2, 5, 3, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),
-    new SpellInfo("MYSH","Mystic Shield", 3, 6, 0, SpellDuration.Medium, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
-    new SpellInfo("OGST","Ogre Strength", 3, 6, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
-    new SpellInfo("STFL","Star Flare", 3, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
-    new SpellInfo("SPTO","Spectre Touch", 4, 8, 70, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
-    new SpellInfo("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
+    new("AIAR","Air Armour", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.Self),
+    new("STLI","Steel Light", 1, 3, 2, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),    
+    new("SCSI","Scry Site", 1, 2, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
+    new("HOWA","Holy Water", 2, 4, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("WIST","Wither Strike", 2, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("MAGA","Mage Gaunlets", 2, 5, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
+    new("AREN","Area Enchant", 2, 5, 3, SpellDuration.Short, SpellContext.Exploring, Role.Magician, SpellTarget.None),
+    new("MYSH","Mystic Shield", 3, 6, 0, SpellDuration.Medium, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
+    new("OGST","Ogre Strength", 3, 6, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
+    new("STFL","Star Flare", 3, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("SPTO","Spectre Touch", 4, 8, 70, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
 
     // Sorcerer
-    new SpellInfo("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
-    new SpellInfo("LOTR","Locate Traps", 1, 2, 3, SpellDuration.Short, SpellContext.Exploring, Role.Sorcerer, SpellTarget.None),
+    new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
+    new("LOTR","Locate Traps", 1, 2, 3, SpellDuration.Short, SpellContext.Exploring, Role.Sorcerer, SpellTarget.None),
 
     // Wizard
-    new SpellInfo("SUDE","Summon Dead", 1, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Necromancer, SpellTarget.None),
-    new SpellInfo("REDE","Repel Dead", 1, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Necromancer, SpellTarget.Monsters),
+    new("SUDE","Summon Dead", 1, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Necromancer, SpellTarget.None),
+    new("REDE","Repel Dead", 1, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Necromancer, SpellTarget.Monsters),
 
     // Trickster
-    new SpellInfo("SOST","Soft Step", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Trickster, SpellTarget.None),
-    new SpellInfo("SHST","Shadow Step", 2, 4, 0, SpellDuration.NA, SpellContext.Combat, Role.Trickster, SpellTarget.Monsters),
-    new SpellInfo("DECO","Decoy", 2, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Trickster, SpellTarget.None),
+    new("SOST","Soft Step", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Trickster, SpellTarget.None),    
+    new("DECO","Decoy", 2, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Trickster, SpellTarget.None),
+    new("SHST","Strike From The Shadows", 2, 5, 90, SpellDuration.NA, SpellContext.Combat, Role.Trickster, SpellTarget.Monsters),
 
     // Spells shared by sorcerer and trickster
-    new SpellInfo("PHBL","Phase Blur", 1, 2, 0, SpellDuration.Combat, SpellContext.Combat, Role.Sorcerer | Role.Trickster, SpellTarget.FullParty),
-    new SpellInfo("HYIM","Hyponotic Image", 1, 3, 90, SpellDuration.Combat, SpellContext.Combat, Role.Sorcerer | Role.Trickster, SpellTarget.Monsters),
+    new("PHBL","Phase Blur", 1, 2, 0, SpellDuration.Combat, SpellContext.Combat, Role.Sorcerer | Role.Trickster, SpellTarget.FullParty),
+    new("HYIM","Hyponotic Image", 1, 3, 90, SpellDuration.Combat, SpellContext.Combat, Role.Sorcerer | Role.Trickster, SpellTarget.Monsters),
     
     // Paladin
-    new SpellInfo("WOHL","Word of Healing", 1, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Paladin, SpellTarget.PartyMember),
+    new("WOHL","Word of Healing", 1, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Paladin, SpellTarget.PartyMember),
     Smite,
   ];
 
@@ -233,6 +233,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         if (foes[monsterGroup].Count > 0)
         {
           caster.Buffs.Add(new TempBuff(Buff.Smite, gs.Turn, true));
+          battle.CharacterMeleeAttack(caster, monsterGroup);
+        }
+        break;
+      case "SHST":
+        caster.MP -= spell.Cost;
+        if (foes[monsterGroup].Count > 0)
+        {
+          caster.Buffs.Add(new TempBuff(Buff.ShadowStrike, gs.Turn, true));
           battle.CharacterMeleeAttack(caster, monsterGroup);
         }
         break;

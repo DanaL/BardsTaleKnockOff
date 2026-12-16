@@ -267,7 +267,9 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
             {
               // Skip the message for Smite because I think "So-and-so casts SMTE on..."
               // looks goofy
-              if (spell.Code != "SMTE")
+              if (spell.Code == "SHST")
+                Messages.Enqueue($"{c.FullName} walks through Shadow...");
+              else if (spell.Code != "SMTE")
                 Messages.Enqueue(s);
               SpellResolver sr = new(Foes, this);
               var msgs = sr.Cast(choice.Spell, c, rng, choice.Group, partyTarget, gs);
@@ -940,9 +942,17 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (monsterGroup != -1 && Foes[monsterGroup].Count == 0)
       return;
 
-    bool hiding = c.Buffs.Any(b => b.Buff == Buff.Hiding);
-    bool smiting = c.Buffs.Any(b => b.Buff == Buff.Smite);
-
+    bool hiding = false, smiting = false, shadowStrike = false;
+    foreach (TempBuff b in c.Buffs)
+    {
+      if (b.Buff == Buff.Hiding)
+        hiding = true;
+      else if (b.Buff == Buff.Smite)
+        smiting = true;
+      else if (b.Buff == Buff.ShadowStrike)
+        shadowStrike = true;
+    }
+ 
     IBeing target = partyTarget is not null ? partyTarget : Foes[monsterGroup].Monsters[0];
     Item? weapon = c.EquippedWeapon;
     Element dmgType = weapon is null ? Element.Blunt : weapon.DmgType;
@@ -975,6 +985,10 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
          roll -= 10;
       if (smiting)
         roll += 3;
+      if (hiding)
+        roll += 2;
+      if (shadowStrike)
+        roll += 3;
 
       int toHitTarget = c.THAC0 - target.AC + target.DefenseMods();
 
@@ -1003,7 +1017,10 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       dmg /= 4;
 
     // Archers only crit with bows
-    bool criticalHit = hits > 0 && (hiding || (c.CritChance > 0 && c.Role != Role.Archer && rng.Next(256) < c.CritChance));
+    int critChance = c.CritChance;    
+    if (shadowStrike)
+      critChance = 85;
+    bool criticalHit = hits > 0 && (hiding || shadowStrike || (c.CritChance > 0 && c.Role != Role.Archer && rng.Next(256) < critChance));
       
     if (hiding)
       s = $"{c.Name} leaps from the shadows";
