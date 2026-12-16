@@ -21,10 +21,11 @@ enum MonsterFlag
   Corrosion       = 0b0000000000001000,
   Wither          = 0b0000000000010000,
   Dragon          = 0b0000000000100000,
-  Possession      = 0b0000000001000000
+  Possession      = 0b0000000001000000,
+  Illusion        = 0b0000000010000000
 }
 
-enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon };
+enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon, Dummy };
 
 class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, int xp, int gold, MonsterScript script, string verb, 
   string image, MonsterFlag flags, int rank, Element resistances, Element vulnerabilities) : IBeing
@@ -102,7 +103,7 @@ enum Monsters
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
   Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, Necromancer0, OrcChieftain, GreaterOoze, 
   Assassin, Werewolf, Wight, Bladesman, GoblinLord, Ghoul, StoneGiant, Spinner, StoneElemental, Wraith, RedDragon, BlueDragon, 
-  GreenDragon, BlackDragon
+  GreenDragon, BlackDragon, Decoy
 }
 
 class MonsterCatalog
@@ -147,6 +148,7 @@ class MonsterCatalog
     Monsters.BlueDragon => new Monster("Blue Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2560, rng.Next(500, 10001), MonsterScript.BlueDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Lightning, Element.None),
     Monsters.GreenDragon => new Monster("Green Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2816, rng.Next(500, 10001), MonsterScript.GreenDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Poison, Element.None),
     Monsters.BlackDragon => new Monster("Black Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2816, rng.Next(500, 10001), MonsterScript.BlackDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Acid, Element.None),
+    Monsters.Decoy => new Monster("Decoy", 10, rng.Next(2, 33), 12, 0, 0, 0, 0, MonsterScript.Dummy, "", "ghoul.png", MonsterFlag.Illusion, 1, Element.None, Element.None),
     _ => throw new Exception($"Unknown monster id {id}")  
   };
 }

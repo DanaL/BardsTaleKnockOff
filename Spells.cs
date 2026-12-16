@@ -63,6 +63,8 @@ class Spells
 
     // Trickster
     new SpellInfo("SOST","Soft Step", 1, 2, 0, SpellDuration.Medium, SpellContext.Exploring, Role.Trickster, SpellTarget.None),
+    new SpellInfo("SHST","Shadow Step", 2, 4, 0, SpellDuration.NA, SpellContext.Combat, Role.Trickster, SpellTarget.Monsters),
+    new SpellInfo("DECO","Decoy", 2, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Trickster, SpellTarget.None),
 
     // Spells shared by sorcerer and trickster
     new SpellInfo("PHBL","Phase Blur", 1, 2, 0, SpellDuration.Combat, SpellContext.Combat, Role.Sorcerer | Role.Trickster, SpellTarget.FullParty),
@@ -127,6 +129,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           if (!target.Buffs.Any(b => b.Buff == Buff.BattleSkill))
             target.Buffs.Add(new TempBuff(Buff.BattleSkill, ulong.MaxValue, true));
         }
+        break;
+      case "DECO":
+        Decoy(caster, spell.Cost, gs, rng);
         break;
       case "DRBR":
         msgBuffer.AddRange(Drbr(caster, monsterGroup, spell.Cost, rng, gs));
@@ -334,6 +339,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     gs.Party.Special = MonsterCatalog.Get(Monsters.Wolf, rng);
     
     return $"{caster.FullName} conjures a wolf!";
+  }
+
+  string Decoy(Character caster, int cost, GameState gs, Rng rng)
+  {
+    caster.MP -= cost;
+    gs.Party.Special = MonsterCatalog.Get(Monsters.Decoy, rng);
+    
+    return $"{caster.FullName} creates a decoy!";
   }
 
   public static void Phbl(Character caster, GameState gs, int cost)

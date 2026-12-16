@@ -129,7 +129,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       }
     }
 
-    if (gs.Party.Special is Monster m)
+    if (gs.Party.Special is Monster m && m.Script != MonsterScript.Dummy)
     {
       _actions.Enqueue(PickSpecialMonsterAction(m), rng.Next(1, 21));
     }
@@ -188,7 +188,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         case BattleAction.Possessed:
           if (special.Condition == "POSSESSED")
           {
-            Messages.Enqueue($"{special.FullName} is possessed!");
+            Messages.Enqueue($"{special.FullName.Capitalize()} is possessed!");
             // Defer the attack to its own step so the roster doesn't show the
             // damage while "is possessed!" is still the message on screen
             _pendingSteps.Enqueue(() =>
@@ -198,7 +198,6 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
                 MonsterMeleeAttack(special, targets[rng.Next(targets.Count)]);
             });
           }
-          Messages.Enqueue($"{special.FullName.Capitalize()} is possessed!");
           break;
         default:
           Messages.Enqueue($"{special.FullName.Capitalize()} passes.");
@@ -301,7 +300,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
 
     if (m.Condition == "POSSESSED") 
     {
-      return new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1,PartySlot.None, null, -1, null);
+      return new BattleChoice(PartySlot.Special, BattleAction.Possessed, -1, PartySlot.None, null, -1, null);
     }
 
     for (int j = 0; j < Foes.Count; j++)
@@ -434,6 +433,15 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     }
   }
 
+  IBeing MonsterPickSingleTarget(List<IBeing> targets)
+  {
+    IBeing? decoy = targets.FirstOrDefault(t => t is Monster m && m.Script == MonsterScript.Dummy);
+    if (decoy is not null && rng.Next(100) < 33)
+      return decoy;
+    
+    return targets[rng.Next(targets.Count)];
+  }
+
   void MonsterAction(Monster m, int distance)
   {
     if (m.Buffs.Any(b => b.Buff == Buff.Hypnotized))
@@ -467,7 +475,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     List<Action> options = [];
     if (distance == 10 && meleeTargets.Count > 0)
     {
-      var target = meleeTargets[rng.Next(meleeTargets.Count)];
+      var target = MonsterPickSingleTarget(meleeTargets);
       options.Add(() => MonsterMeleeAttack(m, target));
     }
     
@@ -546,17 +554,16 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     return opts;
   }
 
-  IBeing MPickTarget(List<IBeing> targets) => targets[rng.Next(targets.Count)];
   Action BuildMonsterSpell(Monster m, MonsterSpell spell, List<IBeing> targets) => spell switch
   {
-    MonsterSpell.ArcFire0 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 1) : () => { },
-    MonsterSpell.ArcFire1 => targets.Count > 0 ? () => MonsterCastArcFire(m, MPickTarget(targets), 3) : () => { },
-    MonsterSpell.MindJab => targets.Count > 0 ? () => MonsterCastMindJab(m, MPickTarget(targets)) : () => { },
+    MonsterSpell.ArcFire0 => targets.Count > 0 ? () => MonsterCastArcFire(m, MonsterPickSingleTarget(targets), 1) : () => { },
+    MonsterSpell.ArcFire1 => targets.Count > 0 ? () => MonsterCastArcFire(m, MonsterPickSingleTarget(targets), 3) : () => { },
+    MonsterSpell.MindJab => targets.Count > 0 ? () => MonsterCastMindJab(m, MonsterPickSingleTarget(targets)) : () => { },
     MonsterSpell.Invisibility => () => MonsterCastInvisibility(m),
     MonsterSpell.FreezeFoes => () => MonsterCastFreezeFoes(m, targets),
     MonsterSpell.PhaseBlur => () => MonsterCastPhaseBlur(m),
-    MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MPickTarget(targets)) : () => {},
-    MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MPickTarget(targets)) : () => {},
+    MonsterSpell.WitherStrike => targets.Count > 0 ? () => MonsterCastWitherStrike(m, MonsterPickSingleTarget(targets)) : () => {},
+    MonsterSpell.Zap => targets.Count > 0 ? () => MonsterCastZap(m, MonsterPickSingleTarget(targets)) : () => {},
     MonsterSpell.FireBreath => () => MonsterBreathesFire(m, targets),
     MonsterSpell.LightningBreath => () => MonsterBreathesLightning(m, targets),
     MonsterSpell.AcidBreath => () => MonsterBreathesAcid(m, targets),
