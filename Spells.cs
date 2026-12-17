@@ -73,6 +73,7 @@ class Spells
     // Paladin
     new("WOHL","Word of Healing", 1, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Paladin, SpellTarget.PartyMember),
     Smite,
+    new("REBU","Rebuke Evil", 2, 5, 50, SpellDuration.NA, SpellContext.Combat, Role.Paladin, SpellTarget.Monsters),
   ];
 
   // Miscellaneous
@@ -214,6 +215,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "REDE":
         msgBuffer.AddRange(Rede(caster, monsterGroup, spell.Cost, rng, gs));
+        break;
+      case "REBU":
+        msgBuffer.AddRange(Rebu(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "SCSI":
         caster.MP -= spell.Cost;
@@ -548,14 +552,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return DmgGroupSpell(caster, monsterGroup, dmg, Element.Force, "fried", rng, gs);
   }
 
-  List<string> DmgSingleTargetSpellScales(Character caster, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)
+  List<string> DmgSingleTargetSpellScales(Character caster, int scale, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)
   {
     List<string> msgs = [];
 
     if (foes[monsterGroup].Count > 0)
     {
       int targetNum = rng.Next(foes[monsterGroup].Count);
-      int dmg = rng.Next(dmgMin, dmgMax + 1) * caster.Level;
+      int dmg = rng.Next(dmgMin, dmgMax + 1) * scale;
       Monster m = foes[monsterGroup].Monsters[targetNum];
       var save = m.RollSavingThrow(caster.MagicPower, rng);
       if (save == SaveResult.Success)
@@ -580,19 +584,19 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Arfi(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgSingleTargetSpellScales(caster, monsterGroup, 1, 4, Element.Fire, "fried", rng, gs);    
+    return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 1, 4, Element.Fire, "fried", rng, gs);    
   }
 
   public List<string> Mija(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgSingleTargetSpellScales(caster, monsterGroup, 2, 8, Element.Psychic, "blasted", rng, gs);    
+    return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 2, 8, Element.Psychic, "blasted", rng, gs);    
   }
 
   public List<string> Spto(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    return DmgSingleTargetSpellScales(caster, monsterGroup, 15, 60, Element.Necrotic, "drained", rng, gs);    
+    return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 15, 60, Element.Necrotic, "drained", rng, gs);    
   }
 
   public List<string> Drbr(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
@@ -602,4 +606,18 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return DmgGroupSpell(caster, monsterGroup, dmg, Element.Fire, "burnt", rng, gs);
   }
 
+  public List<string> Rebu(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+
+    var group = foes[monsterGroup];
+    if (group.Count > 0 && !group.Monsters[0].HasFlag(MonsterFlag.Undead | MonsterFlag.Demon))
+    {
+      return [ "The spell fizzles!" ];
+    }
+    else
+    {
+      return DmgSingleTargetSpellScales(caster, caster.Level / 3, monsterGroup, 6, 18, Element.Holy, "rebuked", rng, gs);      
+    }
+  }
 }

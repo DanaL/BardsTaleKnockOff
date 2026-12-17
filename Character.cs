@@ -336,6 +336,8 @@ class Character : IBeing
         newHP = rng.Next(4, 17);
         if (nextLevel % 2 == 0)
           AbilityPoints += 1;
+        if (nextLevel == 7)
+          PaladinSpellLevel = 2;
         break;
       case Role.Archer:
         newHP = rng.Next(4, 17);

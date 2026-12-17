@@ -22,7 +22,8 @@ enum MonsterFlag
   Wither          = 0b0000000000010000,
   Dragon          = 0b0000000000100000,
   Possession      = 0b0000000001000000,
-  Illusion        = 0b0000000010000000
+  Illusion        = 0b0000000010000000,
+  Demon           = 0b0000000100000000
 }
 
 enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon, Dummy };
