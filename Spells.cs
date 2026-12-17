@@ -440,7 +440,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   string Sude(Character caster, int cost, GameState gs, Rng rng)
   {
     caster.MP -= cost;
-    Monsters mid = rng.Next(2) == 0 ? Monsters.Skeleton : Monsters.Skeleton;
+    Monsters mid = rng.Next(2) == 0 ? Monsters.Skeleton : Monsters.Zombie;
     Monster m = MonsterCatalog.Get(mid, rng);
     gs.Party.Special = m;
     
