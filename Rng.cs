@@ -21,11 +21,12 @@ namespace BardsTaleKnockOff;
 public class Rng
 {
   public int InitialSeed { get; init; }
+
   readonly ulong[] s = new ulong[4];
 
   public static Rng FromState(ulong[] state, int initialSeed) => new()
   {
-    State = state,
+    State = state, // the setter validates the array
     InitialSeed = initialSeed
   };
 
@@ -35,11 +36,18 @@ public class Rng
   {
     InitialSeed = seed;
 
-    ulong ulSeed = (ulong)(uint)seed;
-    s[0] = ulSeed;
-    s[1] = ulSeed << 16;
-    s[2] = ulSeed << 32;
-    s[3] = ulSeed << 48;
+    // xoshiro's authors recommend expanding a small seed with SplitMix64.
+    ulong x = (uint)seed;
+    for (int i = 0; i < 4; i++)
+      s[i] = SplitMix64(ref x);
+  }
+
+  static ulong SplitMix64(ref ulong x)
+  {
+    ulong z = x += 0x9E3779B97F4A7C15UL;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9UL;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBUL;
+    return z ^ (z >> 31);
   }
 
   public ulong[] State
@@ -47,8 +55,10 @@ public class Rng
     get => [.. s];
     set
     {
-      if (value.Length != 4)
-        throw new ArgumentException("State must be exactly 4 values");
+      if (value is not { Length: 4 })
+        throw new ArgumentException("State must be exactly 4 values", nameof(value));
+      if (value[0] == 0 && value[1] == 0 && value[2] == 0 && value[3] == 0)
+        throw new ArgumentException("State must not be all zero", nameof(value));
       Array.Copy(value, s, 4);
     }
   }
@@ -73,29 +83,33 @@ public class Rng
 
   public int Next() => (int)(_next() >> 33);
 
+  // Matches System.Random: Next(0) is 0, negative values throw.
   public int Next(int maxValue)
   {
-    ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxValue);
+    ArgumentOutOfRangeException.ThrowIfNegative(maxValue);
+    return maxValue == 0 ? 0 : (int)NextBounded((ulong)maxValue);
+  }
 
-    // Mask and threshold to get a positive number to avoid bias
-    ulong mask = (1UL << 32) - 1;
-    ulong threshold = mask - (mask % (ulong)maxValue);
+  // Matches System.Random: min == max returns min, min > max throws.
+  public int Next(int minValue, int maxValue)
+  {
+    if (minValue > maxValue)
+      throw new ArgumentOutOfRangeException(nameof(minValue), "minValue must be <= maxValue");
+
+    ulong range = (ulong)((long)maxValue - minValue);
+    return range == 0 ? minValue : (int)(minValue + (long)NextBounded(range));
+  }
+
+  ulong NextBounded(ulong bound)
+  {
+    ulong threshold = unchecked(0UL - bound) % bound; // 2^64 % bound
 
     while (true)
     {
-      ulong result = _next() & mask;
-      if (result < threshold)
-        return (int)(result % (ulong)maxValue);
+      ulong result = _next();
+      if (result >= threshold)
+        return result % bound;
     }
-  }
-
-  public int Next(int minValue, int maxValue)
-  {
-    ArgumentOutOfRangeException.ThrowIfGreaterThan(minValue, maxValue);
-
-    ulong range = (ulong)(maxValue - minValue);
-
-    return minValue + Next((int)range);
   }
 
   public double NextDouble()

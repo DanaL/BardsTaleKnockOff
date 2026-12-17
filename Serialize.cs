@@ -9,7 +9,6 @@
 // with this software. If not, 
 // see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
-using System.Data.SqlTypes;
 using System.Text.Json;
 
 namespace BardsTaleKnockOff;
@@ -17,7 +16,8 @@ namespace BardsTaleKnockOff;
 record struct PartyInfo(int Slot, string Name);
 record SaveFileInfo(string CampaignName, string Path);
 record SaveGameInfo(List<Character> Roster, List<PartyInfo> Party, ulong Turn, Dictionary<string, Fact>? Facts,
-                      Dictionary<int, Item>? UniqueItems, HashSet<int>? QuestItems, List<InvSlot>? ShoppeInventory);
+                      Dictionary<int, Item>? UniqueItems, HashSet<int>? QuestItems, List<InvSlot>? ShoppeInventory,
+                      ulong[]? RngState = null, int? RngSeed = null);
 
 // A campaign is saved as a folder named after it, holding <campaign>.dat
 // (roster, party, facts...) and the generated dungeon levels as
@@ -25,7 +25,7 @@ record SaveGameInfo(List<Character> Roster, List<PartyInfo> Party, ulong Turn, D
 internal class Serialize
 {
   const string DungeonRegion = "dungeon";
-
+  
   // Shared by save and load so they always agree on what gets serialized.
   static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = false, IncludeFields = true };
 
@@ -54,7 +54,7 @@ internal class Serialize
     }
 
     SaveGameInfo sgi = new(app.Roster, party, app.GameState.Turn, app.GameState.FactDb, ItemCatalog.UniqueItems,
-        app.GameState.Party.QuestItems, app.GameState.ShoppeInventory);
+        app.GameState.Party.QuestItems, app.GameState.ShoppeInventory, app.Rng.State, app.Rng.InitialSeed);
     var bytes = JsonSerializer.SerializeToUtf8Bytes(sgi, JsonOptions);
 
     // In the future, when this is a real game, I'm going to have check player names for invalid characters or build a
@@ -104,6 +104,7 @@ internal class Serialize
 
     var bytes = File.ReadAllBytes(path);
     var sgi = JsonSerializer.Deserialize<SaveGameInfo>(bytes, JsonOptions) ?? throw new Exception("Failure to deserialize save file :(");
+
     foreach (var c in sgi.Roster.OrderBy(ch => ch.Name))
       app.Roster.Add(c);
 
@@ -119,5 +120,12 @@ internal class Serialize
     ItemCatalog.LoadUniqueItems(sgi.UniqueItems);
     app.GameState.Party.QuestItems = sgi.QuestItems ?? [];
     app.GameState.ShoppeInventory = sgi.ShoppeInventory ?? [];
+
+    // Restore the random stream so loading a game doesn't reroll everything
+    // that comes after it. Saves made before the state was persisted have no
+    // RngState, so fall back to the recorded seed, or a fresh one.
+    app.Rng = sgi.RngState is { Length: 4 } state && state.Any(v => v != 0)
+      ? Rng.FromState(state, sgi.RngSeed ?? 0)
+      : new Rng(sgi.RngSeed ?? Random.Shared.Next());
   }
 } 
