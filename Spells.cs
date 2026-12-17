@@ -511,6 +511,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     // Loop backwards so we don't have to fuss about killed monsters
     for (int j = foes[monsterGroup].Count - 1; j >= 0; j--)
     {
+      int individualDmg = dmg;
       var m = foes[monsterGroup].Monsters[j];
       var save = m.RollSavingThrow(caster.MagicPower, rng);
       if (save == SaveResult.Success)
@@ -520,12 +521,12 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       }
       else if (save == SaveResult.Partial)
       {
-        dmg = int.Max(1, dmg / 2);
+        individualDmg = int.Max(1, individualDmg / 2);
       }
 
       Queue<string> q = new();
-      q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {dmg} hp!");
-      battle.DamageMonster(monsterGroup, j, dmg, dmgType, gs, q);
+      q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {individualDmg} hp!");
+      battle.DamageMonster(monsterGroup, j, individualDmg, dmgType, gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
     }
