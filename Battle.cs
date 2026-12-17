@@ -854,7 +854,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
 
   void CheckCorrosion(Monster m, Character victim)
   {
-    if (rng.Next(3) >= 0)
+    if (rng.Next(3) == 0)
     {
       Messages.Enqueue($"The attack of {m.FullName} is acidic!");
       List<int> slots = [];
