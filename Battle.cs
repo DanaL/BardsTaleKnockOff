@@ -272,7 +272,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
               // looks goofy
               if (spell.Code == "SHST")
                 Messages.Enqueue($"{c.FullName} walks through Shadow...");
-              else if (spell.Code != "SMTE")
+              else if (!(spell.Code == "SMTE" || spell.Code == "CLEA"))
                 Messages.Enqueue(s);
               SpellResolver sr = new(Foes, this);
               var msgs = sr.Cast(choice.Spell, c, rng, choice.Group, partyTarget, gs);
@@ -945,7 +945,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (monsterGroup != -1 && Foes[monsterGroup].Count == 0)
       return;
 
-    bool hiding = false, smiting = false, shadowStrike = false;
+    bool hiding = false, smiting = false, shadowStrike = false, cleave = false;
     foreach (TempBuff b in c.Buffs)
     {
       if (b.Buff == Buff.Hiding)
@@ -954,6 +954,8 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         smiting = true;
       else if (b.Buff == Buff.ShadowStrike)
         shadowStrike = true;
+      else if (b.Buff == Buff.Cleave)
+        cleave = true;
     }
  
     IBeing target = partyTarget is not null ? partyTarget : Foes[monsterGroup].Monsters[0];
@@ -965,6 +967,8 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       verb = "punches";
     else if (smiting)
       verb = "smites";
+    else if (cleave)
+      verb = "cleaves";
     else
       verb = "attacks";
     
@@ -1051,21 +1055,31 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       if (!criticalHit && !string.IsNullOrEmpty(msg))
         Messages.Enqueue(msg);
     }
-    else
+    else if (cleave)
+    {
+      do
+      {
+        int monsterHit = rng.Next(Foes[monsterGroup].Count);        
+        dmg = DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);  
+      }
+      while (Foes[monsterGroup].Count > 0 && dmg > 0);
+    }
+    else 
     {
       int monsterHit = rng.Next(Foes[monsterGroup].Count);
       if (criticalHit)
         KillMonster(monsterGroup, monsterHit, gs);
       else
-      DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);
+        DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);
     }
   }
 
   // Killing a monster shifts the indexes of the ones after it in the group,
   // so when damaging a whole group, loop from the back.
-  public bool DamageMonster(int group, int targetNum, int dmg, Element dmgType, GameState gs, Queue<string> msgQ)
+  public int DamageMonster(int group, int targetNum, int dmg, Element dmgType, GameState gs, Queue<string> msgQ)
   {
     Monster m = Foes[group].Monsters[targetNum];
+    int leftOverDmg = -(m.HP - dmg);
     string msg = m.ReceiveDmg(dmg, dmgType);
     if (!string.IsNullOrEmpty(msg))
       msgQ.Enqueue(msg);
@@ -1073,10 +1087,9 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (m.HP < 1)
     {
       KillMonster(group, targetNum, gs);
-      return true;
     }
 
-    return false;
+    return leftOverDmg > 0 ? leftOverDmg : 0;
   }
 
   public void KillMonster(int group, int index, GameState gs)

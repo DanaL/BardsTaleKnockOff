@@ -34,7 +34,6 @@ class Spells
     new("LERE","Lesser Revelation", 3, 5, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
     new("LEVI","Levitation", 3, 5, 0, SpellDuration.Short, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
     new("WAST","Warstrike", 3, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
-
     new("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
     new("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
 
@@ -74,6 +73,9 @@ class Spells
     new("WOHL","Word of Healing", 1, 4, 0, SpellDuration.NA, SpellContext.Both, Role.Paladin, SpellTarget.PartyMember),
     Smite,
     new("REBU","Rebuke Evil", 2, 5, 50, SpellDuration.NA, SpellContext.Combat, Role.Paladin, SpellTarget.Monsters),
+
+    // Warrior maneuvers
+    new("CLEA","Cleave", 1, 1, 10, SpellDuration.NA, SpellContext.Combat, Role.Warrior, SpellTarget.Monsters),
   ];
 
   // Miscellaneous
@@ -90,6 +92,7 @@ class Spells
     spells.AddRange(_spells.Where(s => (s.Role & Role.Necromancer) == Role.Necromancer && s.Level <= c.NecromancerSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Trickster) == Role.Trickster && s.Level <= c.TricksterSpellLevel));
     spells.AddRange(_spells.Where(s => (s.Role & Role.Paladin) == Role.Paladin && s.Level <= c.PaladinSpellLevel));
+    spells.AddRange(_spells.Where(s => (s.Role & Role.Warrior) == Role.Warrior && s.Level <= c.WarriorManeuverLevel));
 
     if (c.Buffs.Any(b => b.Buff == Buff.EbenezumEscape))
       spells.Add(_flee);
@@ -132,6 +135,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           caster.MP -= spell.Cost;
           if (!target.Buffs.Any(b => b.Buff == Buff.BattleSkill))
             target.Buffs.Add(new TempBuff(Buff.BattleSkill, ulong.MaxValue, true));
+        }
+        break;
+      case "CLEA":
+        caster.MP -= spell.Cost;
+        if (foes[monsterGroup].Count > 0)
+        {
+          caster.Buffs.Add(new TempBuff(Buff.Cleave, gs.Turn, true));
+          battle.CharacterMeleeAttack(caster, monsterGroup);
         }
         break;
       case "DECO":

@@ -37,8 +37,20 @@ class Character : IBeing
 
   public int MP { get; set; }
   public int BaseMP { get; set; }
-  public int MaxMP => BaseMP > 0 ? BaseMP + int.Max(StatToMod(Lore) * Level, Level) : 0;
+  public int MaxMP
+  {
+    get
+    {
+      if (BaseMP == 0)
+        return 0;
 
+      if (Role == Role.Warrior)
+        return BaseMP;
+
+      return BaseMP + int.Max(StatToMod(Lore) * Level, Level);
+    }
+  }
+  
   public string FullName => Name;
 
   public string Condition { get; set; } = "";
@@ -60,6 +72,7 @@ class Character : IBeing
   public int NecromancerSpellLevel { get; set; } = 0;
   public int TricksterSpellLevel { get; set; } = 0;
   public int PaladinSpellLevel { get; set; } = 0;
+  public int WarriorManeuverLevel { get; set; } = 0;
 
   public int Resurrections { get; set; } = 0;
   public bool PermanentlyDead { get; set; } = false;
@@ -328,8 +341,15 @@ class Character : IBeing
       case Role.Warrior:
         newHP = rng.Next(4, 17);
         if (nextLevel % 2 == 0)
+          AbilityPoints += 1;        
+        if (nextLevel == 7)
+        {
           AbilityPoints += 1;
-        if (nextLevel == 7 || nextLevel == 11)
+          WarriorManeuverLevel = 1;
+          BaseMP = 3;
+          MP = 3;
+        }
+        if (nextLevel == 11)
           AbilityPoints += 1;
         break;
       case Role.Paladin:
@@ -379,7 +399,7 @@ class Character : IBeing
     BaseHP += newHP;
     HP = MaxHP - hpDelta;
 
-    if (BaseMP > 0)
+    if (BaseMP > 0 &&  Role != Role.Warrior)
     {
       int newMP = rng.Next(1, 5);
       BaseMP += newMP;

@@ -36,6 +36,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
   const SDL_Scancode USE_ITEM_KEY = SDL_Scancode.SDL_SCANCODE_U;
   const SDL_Scancode SMITE_KEY = SDL_Scancode.SDL_SCANCODE_S;
   const SDL_Scancode FIRE_BOW_KEY = SDL_Scancode.SDL_SCANCODE_F;
+  const SDL_Scancode MANEUVER_KEY = SDL_Scancode.SDL_SCANCODE_M;
 
   const int PICK_ACTION = 0;
   const int CONFIRM = 1;
@@ -140,6 +141,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           next = true;
           _choices.Add(new(_partySlot, BattleAction.HideInShadows, 0, PartySlot.None, null, -1, null));
           break;
+        case MANEUVER_KEY:
         case CAST_SPELL_KEY:
           if (_app.GameState.Party.Slot(_partySlot) is Character c) 
           {
@@ -529,16 +531,24 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           if (choice.Spell is not null)
           {
             string s;
-            if (choice.Spell.Code == "SMTE")
+            if (choice.Spell.Code == "SMTE") 
+            {
               s = $"{c.Name} smites";
+            }
+            else if (choice.Spell.Code == "CLEA") 
+            {
+              s = $"{c.Name} cleaves";
+            }
             else
-              s = $"{c.Name} casts {choice.Spell.Code}";
+            {
+              s = $"{c.Name} casts {choice.Spell.Code} on";
+            }
 
             if (choice.Spell.Target == SpellTarget.Monsters)
             {
               group = _battle.Foes[choice.Group];
               monster = group.Name.ToLower();
-              monster = $" on the {monster.Pluralize()}";
+              monster = $" the {monster.Pluralize()}";
               s += monster;
             }
             else if (choice.Spell.Target == SpellTarget.PartyMember && _app.GameState.Party.Slot(choice.TargetPartySlot) is IBeing target)
@@ -617,10 +627,15 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
         lines.Add($"F) Shoot {bow.Name}");
       }
 
-      if (c.MaxMP > 0)
+      if (c.MaxMP > 0 && c.Role != Role.Warrior)
       {
         _availableActions.Add(CAST_SPELL_KEY);
         lines.Add("C) Cast spell");
+      }
+      else if (c.MaxMP > 0 && c.MP > 0)
+      {
+        _availableActions.Add(MANEUVER_KEY);
+        lines.Add("M) Use maneuver");
       }
 
       if (c.HideInShadows > 0)

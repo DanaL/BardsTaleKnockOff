@@ -676,7 +676,8 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       {
         foreach (var character in GS.Party.Members.OfType<Character>())
         {
-          if (character.MaxMP > 0 && character.MP < character.MaxMP)
+          // Warriors only refresh their MP in the tavern
+          if (character.MaxMP > 0 && character.MP < character.MaxMP && character.Role != Role.Warrior)
             ++character.MP;
         }
       }
@@ -791,8 +792,10 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
     else if (app.GameState.Party.Slot(partySlot) is Character c)
     {
       // We are choosing who to cast a spell here
-      if (c.MaxMP == 0)
+      if (c.MaxMP == 0 || c.Role == Role.Warrior) 
+      {
         app.GameState.Say($"{c.Name} cannot work magic!");
+      }
       else
       {
         _caster = c;
