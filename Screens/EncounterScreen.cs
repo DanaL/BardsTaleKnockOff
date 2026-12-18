@@ -610,7 +610,8 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
         _availableActions.Add(SMITE_KEY);
         lines.Add("S) Smite");
       }
-      else if (c.EquippedBow is Item bow && c.HasAmmunition())
+      
+      if (c.EquippedBow is Item bow && c.HasAmmunition())
       {
         _availableActions.Add(FIRE_BOW_KEY);
         lines.Add($"F) Shoot {bow.Name}");
