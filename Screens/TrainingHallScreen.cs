@@ -494,7 +494,7 @@ class TrainingHallServicesScreen(App app, Character c) : IScreen
           menuOptions.AddRange("", "(Warriors and Rogues may only change classes at level 3. After that, they are committed to their path)");
       }
 
-      if (c.MP < c.MaxMP)
+      if (c.MP < c.MaxMP && c.Role != Role.Warrior)
       {        
         menuOptions.Add("M) Relax in the meditation hall.");
         _options.Add(MEDITATION_OPT);

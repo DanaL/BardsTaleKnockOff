@@ -114,6 +114,12 @@ class TavernScreen : IScreen
       var bartenderLines = txt.Split('#');
       _message = bartenderLines[_app.Rng.Next(bartenderLines.Length)].Trim();
     }
+
+    foreach (var w in _app.GameState.Party.ActiveMembers().OfType<Character>())
+    {
+      if (w.Role == Role.Warrior)
+        w.MP = w.MaxMP;
+    }
   }
 
   public void Draw(GameUI ui)
