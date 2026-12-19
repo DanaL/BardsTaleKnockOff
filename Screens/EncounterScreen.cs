@@ -539,6 +539,10 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
             {
               s = $"{c.Name} cleaves";
             }
+            else if (choice.Spell.Code == "KNOK") 
+            {
+              s = $"{c.Name} knocks back";
+            }
             else
             {
               s = $"{c.Name} casts {choice.Spell.Code} on";

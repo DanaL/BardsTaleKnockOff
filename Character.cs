@@ -349,6 +349,15 @@ class Character : IBeing
           BaseMP = 3;
           MP = 3;
         }
+        else if (nextLevel > 7)
+        {
+          BaseMP += 1;
+          MP += 1;
+        }
+
+        if (nextLevel == 9)
+          WarriorManeuverLevel = 2;
+          
         if (nextLevel == 11)
           AbilityPoints += 1;
         break;

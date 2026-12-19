@@ -76,6 +76,7 @@ class Spells
 
     // Warrior maneuvers
     new("CLEA","Cleave", 1, 1, 10, SpellDuration.NA, SpellContext.Combat, Role.Warrior, SpellTarget.Monsters),
+    new("KNOK","Knockback", 2, 2, 10, SpellDuration.NA, SpellContext.Combat, Role.Warrior, SpellTarget.Monsters),
   ];
 
   // Miscellaneous
@@ -184,6 +185,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         caster.MP -= spell.Cost;
         gs.Party.Buffs = [.. gs.Party.Buffs.Where(b => b.Buff != Buff.Compass)];
         gs.Party.Buffs.Add(new TempBuff(Buff.Compass, gs.Turn + DURATION_MEDIUM, false));
+        break;
+      case "KNOK":
+        msgBuffer.AddRange(Knockback(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "LERE":
         Lere(caster, gs, spell.Cost);
@@ -561,6 +565,29 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     caster.MP -= cost;
     int dmg = rng.Next(5, 21);
     return DmgGroupSpell(caster, monsterGroup, dmg, Element.Force, "fried", rng, gs);
+  }
+
+  public List<string> Knockback(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+
+    int count = foes[monsterGroup].Count;
+    if (count == 0)
+      return [];
+
+    // We'll give the group one save en masse
+    Monster m = foes[monsterGroup].Monsters[0];
+    var save = m.RollSavingThrow(caster.MagicPower + 2, rng);
+    if (save == SaveResult.Success)
+    {
+      return [ "But they resist!" ];
+    }
+
+    foes[monsterGroup].Distance += 20;
+
+    string s = count == 1 ? $"{m.FullName.Capitalize()} is driven back!" : $"{m.FullName.Pluralize().Capitalize()} are driven back!";
+
+    return [s];
   }
 
   List<string> DmgSingleTargetSpellScales(Character caster, int scale, int monsterGroup, int dmgMin, int dmgMax, Element dmgType, string verb, Rng rng, GameState gs)

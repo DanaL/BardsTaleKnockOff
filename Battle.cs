@@ -11,7 +11,6 @@
 
 namespace BardsTaleKnockOff;
 
-// Use Item not implemented yet...
 enum BattleAction { CastSpell, Defend, HideInShadows, HirelingAttack, HirelingSpell, MonstersAdvance,  MeleeAttack, MonsterAction, 
                     Pass, Possessed, ShootBow, SpecialMonsterAbility, UseItem }
 enum MonsterSpell { AcidBreath, ArcFire0, ArcFire1, FireBreath, FreezeFoes, Invisibility, LightningBreath, MindJab,
@@ -272,7 +271,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
               // looks goofy
               if (spell.Code == "SHST")
                 Messages.Enqueue($"{c.FullName} walks through Shadow...");
-              else if (!(spell.Code == "SMTE" || spell.Code == "CLEA"))
+              else if (!(spell.Code == "SMTE" || spell.Code == "CLEA" | spell.Code == "KNOK"))
                 Messages.Enqueue(s);
               SpellResolver sr = new(Foes, this);
               var msgs = sr.Cast(choice.Spell, c, rng, choice.Group, partyTarget, gs);
