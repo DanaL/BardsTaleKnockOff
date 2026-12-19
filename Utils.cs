@@ -101,15 +101,24 @@ static class Util
     [ "wiztower" ] = [[ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW ]],
     [ "dungeon" ] = [
         /* level 1 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 2 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 3 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 4 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 5 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 6 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 7 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 8 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 9 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
-        /* level 10 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ]
+        /* level 2 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 3 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 4 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 5 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 6 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 7 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 8 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 9 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+        /* level 10 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ]
     ]
   };
 
