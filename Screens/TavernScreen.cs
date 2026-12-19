@@ -132,7 +132,7 @@ class TavernScreen : IScreen
     if (_message != "")
       lines.AddRange("", _message);
 
-    ui.DrawNoBackground("Tavern");
+    ui.DrawImage("tavern.png", "Tavern");
     ui.DrawTextPanel(lines);
     ui.DrawRoster(_app.GameState);
   }
