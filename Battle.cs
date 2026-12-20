@@ -214,7 +214,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
           CharacterMeleeAttack(c, choice.Group);
           break;        
         case BattleAction.HideInShadows:
-          int roll = rng.Next(0, 100) + 1;
+          int roll = rng.Next(1, 101);
           if (roll <= c.HideInShadows)
           {
             Messages.Enqueue($"{c.Name} slips into the shadows!");

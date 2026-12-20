@@ -9,6 +9,7 @@
 // with this software. If not, 
 // see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
+using System.Text.RegularExpressions;
 using SDL;
 
 namespace BardsTaleKnockOff;
@@ -111,6 +112,19 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
     _state = PICK_ACTION;
   }
 
+  List<(int Slot, MonsterGroup Group)> GroupsReachableByMelee(bool hiding)
+  {
+    List<(int, MonsterGroup)> groups = [];
+
+    for (int j = 0; j < _battle.Foes.Count; j++) 
+    {
+      if (_battle.Foes[j].Distance == 10 || hiding)
+        groups.Add((j, _battle.Foes[j]));
+    }
+
+    return groups;
+  }
+
   public void OnKey(SDL_KeyboardEvent key)
   {
     if (_state == PICK_ACTION) 
@@ -122,15 +136,22 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
       switch (key.scancode)
       {
         case ATTACK_KEY:
-          if (_battle.Foes.Count(f => f.Distance == 10) == 1 && _battle.Foes[0].Distance == 10)
+          if (_app.GameState.Party.Slot(_partySlot) is Character mc)
           {
-            _choices.Add(new(_partySlot, BattleAction.MeleeAttack, 0, PartySlot.None, null, -1, null));
-            next = true;
-          }
-          else if (_app.GameState.Party.Slot(_partySlot) is Character mc)
-          {
-            _app.Screens.Push(new ChooseMonsterGroupScreen(_app, mc, 10, _battle.Foes, this) { Caption = _caption, Image = _image });
+            bool hiding = mc.Buffs.Any(b => b.Buff == Buff.Hiding);
+            var reachableGroups = GroupsReachableByMelee(hiding);
+
+            if (reachableGroups.Count == 1)
+            {
+              _choices.Add(new(_partySlot, BattleAction.MeleeAttack, reachableGroups[0].Slot, PartySlot.None, null, -1, null));
+              next = true;
+            }
+            else if (reachableGroups.Count > 1)
+            {
+              int range = hiding ? 90 : 10;
+              _app.Screens.Push(new ChooseMonsterGroupScreen(_app, mc, range, _battle.Foes, this) { Caption = _caption, Image = _image });
             _pendingAction = BattleAction.MeleeAttack;
+            }
           }
           break;
         case DEFEND_KEY:
@@ -577,8 +598,10 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
     if (_app.GameState.Party.Slot(_partySlot) is Character c)
     {
+      bool hiding = c.Buffs.Any(b => b.Buff == Buff.Hiding);
+
       string n = c.Name;
-      if (c.Buffs.Any(b => b.Buff == Buff.Hiding))
+      if (hiding)
         n += " (hiding)";
       n += ":";
 
@@ -613,7 +636,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
       bool foesInMelee = _foes[0].Distance == 10;
       bool charInMelee = _partySlot is PartySlot.Slot1 or PartySlot.Slot2 or PartySlot.Slot3;
-      if (foesInMelee && (charInMelee || c.Buffs.Any(b => b.Buff == Buff.Hiding))) 
+      if ((foesInMelee && charInMelee) || hiding) 
       {
         _availableActions.Add(ATTACK_KEY);
         lines.Add("A) Attack foes");
