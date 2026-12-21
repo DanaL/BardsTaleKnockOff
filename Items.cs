@@ -109,6 +109,7 @@ class ItemCatalog
   public const int WOLF_FGN = 36;
   public const int WAND_OF_LIGHT = 37;
   public const int POTION_OF_HEALING = 40;
+  public const int POTION_OF_CURE_POISON = 41;
 
   const Role ALL = Role.Warrior | Role.Rogue | Role.Hunter | Role.Conjurer | Role.Magician
                       | Role.Sorcerer | Role.Necromancer | Role.Trickster | Role.Archer | Role.Paladin;
@@ -143,6 +144,7 @@ class ItemCatalog
     WOLF_FGN => new() { Id = WOLF_FGN, Name = "Wolf Figurine", Type = ItemType.Misc, Value = 150, UseableBy = ALL, Useable = true, Stackable = false, DmgType = Element.None },
     WAND_OF_LIGHT => new() { Id = WAND_OF_LIGHT, Name = "Wand of Light", Type = ItemType.Misc, Value = 100, UseableBy = MAGE, Useable = true, Stackable = false, DefaultCharges = 50, DmgType = Element.None },
     POTION_OF_HEALING => new() {  Id = POTION_OF_HEALING, Name = "Potion of Healing", Type = ItemType.Misc, Value = 25, UseableBy = ALL, Useable = true },
+    POTION_OF_CURE_POISON => new() {  Id = POTION_OF_CURE_POISON, Name = "Potion of Cure Poison", Type = ItemType.Misc, Value = 25, UseableBy = ALL, Useable = true },
 
     CORRODED_BROADSWORD => new() { Id = CORRODED_BROADSWORD, Name = "Corroded Broadsword", AttackBonus = -1, Type = ItemType.Weapon, Value = 20, DamageDie = 4, NumDamageDice = 1, UseableBy = FIGHTER | Role.Hunter, DmgType = Element.Slashing },
     CORRODED_SHORTSWORD => new() { Id = CORRODED_SHORTSWORD, Name = "Corroded Shortsword", AttackBonus = -1, Type = ItemType.Weapon, Value = 8, DamageDie = 3, NumDamageDice = 1, UseableBy = Role.Warrior | Role.Paladin | Role.Archer | Role.Hunter | Role.Rogue | Role.Trickster, DmgType = Element.Slashing },
@@ -182,8 +184,15 @@ class ItemCatalog
         return UseResult.ChargeUsed;
       case POTION_OF_HEALING:
         int hp = rng.Next(10, 25);
-          user.HP = int.Min(user.HP + hp, user.MaxHP);
-          messages.Enqueue($"{user.Name} is healed for {hp} hp.");
+        user.HP = int.Min(user.HP + hp, user.MaxHP);
+        messages.Enqueue($"{user.Name} is healed for {hp} hp.");
+        return UseResult.Consumed;
+      case POTION_OF_CURE_POISON:
+        if (user.Condition == "POISONED") 
+        {
+          user.Condition = "";
+          messages.Enqueue($"{user.Name} feels much better.");
+        }
         return UseResult.Consumed;
     }
 

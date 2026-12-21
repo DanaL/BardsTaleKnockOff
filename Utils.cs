@@ -102,23 +102,23 @@ static class Util
     [ "dungeon" ] = [
         /* level 1 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN ],
         /* level 2 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 3 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 4 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 5 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 6 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 7 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 8 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 9 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ],
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
         /* level 10 */ [ ItemCatalog.TORCH, ItemCatalog.TORCH, ItemCatalog.DAGGER , ItemCatalog.SHORTBOW, ItemCatalog.BROADSWORD, ItemCatalog.WARAXE, 
-            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING ]
+            ItemCatalog.HALBERD, ItemCatalog.ARROW, ItemCatalog.WOLF_FGN, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ]
     ]
   };
 
@@ -126,16 +126,16 @@ static class Util
   {
     [ "wiztower" ] = [[ ItemCatalog.WARAXE, ItemCatalog.HALBERD ]],
     [ "dungeon" ] = [
-        /* level 1 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 2 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 3 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 4 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 5 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 6 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 7 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 8 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 9 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
-        /* level 10 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT ],
+        /* level 1 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 2 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 3 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 4 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 5 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 6 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 7 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 8 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 9 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
+        /* level 10 */ [ ItemCatalog.HALBERD, ItemCatalog.WOLF_FGN, ItemCatalog.PLATE_ARMOUR, ItemCatalog.WAND_OF_LIGHT, ItemCatalog.POTION_OF_HEALING, ItemCatalog.POTION_OF_CURE_POISON ],
     ]
   };
 

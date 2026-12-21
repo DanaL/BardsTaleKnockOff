@@ -55,6 +55,8 @@ class LoadCampaignScreen(App app) : IScreen
         Serialize.LoadSaveGame(app);
         app.Screens.Replace(new GuildScreen(app));
         
+        //app.GameState.Party.GiveItem(ItemCatalog.POTION_OF_CURE_POISON, app.Rng);
+        //app.GameState.Party.GiveItem(ItemCatalog.POTION_OF_CURE_POISON, app.Rng);
         //app.GameState.ShoppeInventory.Add(new InvSlot(ItemCatalog.WAND_OF_LIGHT, false, 1, 27));
 
         break;
