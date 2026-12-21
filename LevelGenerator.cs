@@ -174,6 +174,24 @@ class LevelGenerator
       levels.Add(lvl);
     }
 
+    // Place a portal back to the exit somewhere on level 5
+    DungeonLevel five = levels[4];
+    List<(int, int)> floors = [];
+    for (int r = 0; r < DungeonLevel.MAP_SIZE; r++)
+    {
+      for (int c = 0; c < DungeonLevel.MAP_SIZE; c++)
+      {
+        if (five.TileAt(r, c).Feature == Feature.None)
+          floors.Add((r, c));
+      }
+    }
+    if (floors.Count > 0)
+    {
+      var (r, c) = floors[rng.Next(floors.Count)];
+      Tile tile = five.TileAt(r, c);
+      five.SetTile(r, c, tile with { Feature = Feature.Gate });
+    }
+
     gs.Regions["dungeon"] = levels;
   }
 

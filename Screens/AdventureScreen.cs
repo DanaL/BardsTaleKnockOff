@@ -362,6 +362,17 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       case Feature.Treasure:
         FoundTreasure();
         break;
+      case Feature.Gate:
+        ConfirmScreen cs = new(app, "A glowing portal beckons. Will you enter?", 
+          () =>
+          {
+            GS.X = 0;
+            GS.Y = 0;
+            GS.CurrLevel = 0;
+            CheckLocation();
+          });
+        app.Screens.Push(cs);   
+        break;
       default:
         if (IsEncounter())
           SetUpEncounter();
