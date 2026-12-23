@@ -89,6 +89,7 @@ record BattleWonFact(int X, int Y, int Level) : Fact($"BattleWon#{X},{Y},{Level}
 record StairGuardianFact(int X, int Y, int Level, Monsters Monster, int BonusHP, string Desc) : Fact($"StairGuardian#{X},{Y},{Level}");
 record MoatLeverFact(int X, int Y, int Level, int StairsX, int StairsY) : Fact($"MoatLever#{X},{Y},{Level}");
 record TemporaryDungeonStateFact(int X, int Y, int Level, string Region) : Fact($"TemporaryDungeonState#{X},{Y},{Level},{Region}");
+record GateDestFact(int X, int Y, int Level, int DestX, int DestY, int DestLevel) : Fact($"GateDest#{X},{Y},{Level}");
 
 static class Util
 {

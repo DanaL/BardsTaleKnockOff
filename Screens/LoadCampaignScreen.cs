@@ -58,7 +58,6 @@ class LoadCampaignScreen(App app) : IScreen
         //app.GameState.Party.GiveItem(ItemCatalog.POTION_OF_CURE_POISON, app.Rng);
         //app.GameState.Party.GiveItem(ItemCatalog.POTION_OF_CURE_POISON, app.Rng);
         //app.GameState.ShoppeInventory.Add(new InvSlot(ItemCatalog.WAND_OF_LIGHT, false, 1, 27));
-
         break;
       case SDL_Keycode.SDLK_ESCAPE:
         app.Screens.Replace(new MainMenuScreen(app));
