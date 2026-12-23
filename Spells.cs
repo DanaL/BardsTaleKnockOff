@@ -37,6 +37,7 @@ class Spells
     new("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
     new("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
     new("GRRE","Greater Revelation", 5, 7, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
+    new("SHSP","Shock Sphere", 5, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
@@ -253,6 +254,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           var (h, m) = gs.CurrTime();
           gs.Say($"The time is {h}:{m.ToString().PadLeft(2, '0')}.");
         }
+        break;
+      case "SHSP":
+        msgBuffer.AddRange(Shsp(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "SMTE":
         caster.MP -= spell.Cost;
@@ -651,7 +655,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Drbr(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
-    int dmg = rng.Next(11, 45);
+    int dmg = rng.Next(8, 32);
     return DmgGroupSpell(caster, monsterGroup, dmg, Element.Fire, "burnt", rng, gs);
   }
 
@@ -668,5 +672,12 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     {
       return DmgSingleTargetSpellScales(caster, caster.Level / 3, monsterGroup, 6, 18, Element.Holy, "rebuked", rng, gs);      
     }
+  }
+
+  public List<string> Shsp(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    caster.MP -= cost;
+    int dmg = rng.Next(8, 32);
+    return DmgGroupSpell(caster, monsterGroup, dmg, Element.Lightning, "shocked", rng, gs);
   }
 }
