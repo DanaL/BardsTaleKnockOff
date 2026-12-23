@@ -17,9 +17,10 @@ enum SaveResult { Success, Partial, Failure }
 enum Flame { None, Fire, Blue, Purple }
 record StatusIcons(Flame Light, bool Shoe, bool Eye, Dir Facing, bool Shield, bool Carpet);
 
-enum Buff { AirArmour, Alacrity, AreaEnchant, BattleSkill, Cleave, Compass, Defending, EbenezumEscape, FreezeFoe, MageFlame, 
-            LocateTraps, Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, Hiding, Hypnotized, Invisibility, 
-            MageGauntlets, PhaseBlur, Revelation, SoftStep, SorcShield, Smite, SteelLight, Torch, VorpalPlating, ShadowStrike }
+enum Buff { AirArmour, Alacrity, AreaEnchant, BattleSkill, Cleave, Compass, Defending, EbenezumEscape, FreezeFoe, 
+            GreaterRevelation, MageFlame, LocateTraps, Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, 
+            Hiding, Hypnotized, Invisibility, MageGauntlets, PhaseBlur, Revelation, SoftStep, SorcShield, Smite, 
+            SteelLight, Torch, VorpalPlating, ShadowStrike }
 
 [Flags]
 enum Element

@@ -357,7 +357,7 @@ class Character : IBeing
 
         if (nextLevel == 9)
           WarriorManeuverLevel = 2;
-          
+
         if (nextLevel == 11)
           AbilityPoints += 1;
         break;
@@ -514,6 +514,7 @@ class Party
         case Buff.MageFlame:
         case Buff.SteelLight:
         case Buff.Revelation:
+        case Buff.GreaterRevelation:
           return true;
       }
     }
@@ -638,7 +639,7 @@ class Party
 
     static bool IsLight(Buff buff) => buff switch
     {
-      Buff.MageFlame or Buff.SteelLight or Buff.Torch or Buff.Revelation => true,
+      Buff.MageFlame or Buff.SteelLight or Buff.Torch or Buff.Revelation or Buff.GreaterRevelation => true,
       _ => false
     };
   }

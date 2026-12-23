@@ -115,7 +115,7 @@ unsafe class GameUI
   {
     Frame(ViewRect);
 
-    bool revealSecretDoors = gs.Party.Buffs.Any(b => b.Buff == Buff.Revelation);
+    bool revealSecretDoors = gs.Party.Buffs.Any(b => b.Buff is Buff.Revelation or Buff.GreaterRevelation);
 
     if (gs.ViewRange == 0) // this will happen when the party is blind
       DrawNoBackground("It's dark!");
@@ -213,7 +213,7 @@ unsafe class GameUI
   // dungeon view if a GameState is given (eg., monsters standing in the maze).
   public void DrawImage(string fileName, string caption, GameState? backdrop = null)
   {
-    bool revealSecretDoors = backdrop is not null && backdrop.Party.Buffs.Any(b => b.Buff == Buff.Revelation);
+    bool revealSecretDoors = backdrop is not null && backdrop.Party.Buffs.Any(b => b.Buff is Buff.Revelation or Buff.GreaterRevelation);
     Frame(ViewRect);
     if (backdrop is not null)
       _view.Draw(backdrop, revealSecretDoors, ViewRect.x, ViewRect.y);

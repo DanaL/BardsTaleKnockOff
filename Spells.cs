@@ -36,6 +36,7 @@ class Spells
     new("WAST","Warstrike", 3, 5, 20, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
     new("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
     new("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
+    new("GRRE","Greater Revelation", 5, 7, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
@@ -171,6 +172,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "FRFO":
         msgBuffer.AddRange(FreezeFoes(caster, monsterGroup, spell.Cost, rng));
+        break;
+      case "GRRE":
+        Grre(caster, gs, spell.Cost);
         break;
       case "HOWA":
         msgBuffer.AddRange(Howa(caster, monsterGroup, spell.Cost, rng, gs));
@@ -433,6 +437,13 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     caster.MP -= cost;
     gs.Party.ClearLightSources();
     gs.Party.Buffs.Add(new TempBuff(Buff.Revelation, gs.Turn + DURATION_LONG, false));
+  }
+
+  static void Grre(Character caster, GameState gs, int cost)
+  {
+    caster.MP -= cost;
+    gs.Party.ClearLightSources();
+    gs.Party.Buffs.Add(new TempBuff(Buff.GreaterRevelation, gs.Turn + DURATION_LONG, false));
   }
 
   static void Levi(Character caster, ulong duration, GameState gs, int cost)
