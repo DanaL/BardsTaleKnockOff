@@ -71,26 +71,48 @@ class Monster(string name, int ac, int hp, int thac0, int dmgLow, int dmgHigh, i
       return SaveResult.Success;
   }
 
-  public string ReceiveDmg(int dmg, Element dmgType)
+  public string ReceiveDmg(List<(int Dmg, Element Type)> damages)
   {
     string s = "";
-
-    if ((dmgType & Resistances) != Element.None)
+    
+    bool fireResistance = Buffs.Any(b => b.Buff == Buff.FireInfusion) || (Element.Fire & Resistances) != Element.None;
+    int totalDmg = 0;
+    foreach (var (dmg, dmgType) in damages)
     {
-      dmg = int.Max(1, dmg / 2);
-      s += "The attack seems less effective! ";
-    }
-    if ((dmgType & Vulnerabilities) != Element.None)
-    {
-      dmg *= 2;
-      s += "The attack was extra vicious! ";
+      int actualDmg = dmg;
+
+      if (dmgType == Element.Fire)
+      {
+        if (fireResistance) 
+        {
+          actualDmg = int.Max(1, actualDmg / 2);
+          s += "Flames sputter about them. ";
+        }
+        else 
+        {
+          s += "They are engulfed by flames! ";
+        }
+      }
+      else if ((dmgType & Resistances) != Element.None)
+      {
+        actualDmg = int.Max(1, actualDmg / 2);
+        s += "The attack seems less effective! ";
+      }
+
+      if ((dmgType & Vulnerabilities) != Element.None)
+      {
+        actualDmg *= 2;
+        s += "The attack was extra vicious! ";
+      }
+
+      totalDmg += actualDmg;
     }
 
-    HP = int.Max(HP - dmg, 0);
+    HP = int.Max(HP - totalDmg, 0);
     if (HP < 1)
     {
       Condition = "DEAD";
-      s+= $"{FullName.Capitalize()} is killed!";
+      s += $"{FullName.Capitalize()} is killed!";
     }
 
     return s;

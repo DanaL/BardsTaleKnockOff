@@ -207,16 +207,40 @@ class Character : IBeing
 
   public InvSlot?[] Inventory { get; init; } = new InvSlot?[INVENTORY_SLOTS];
 
- public string ReceiveDmg(int dmg, Element dmgType = Element.None)
+  public string ReceiveDmg(List<(int Dmg, Element Type)> damages)
   {
-    HP = int.Max(HP - dmg, 0);
+    List<string> msgs = [];
+    bool fireResistance = Buffs.Any(b => b.Buff == Buff.FireInfusion);
+    
+    int totalDmg = 0;
+    foreach (var (dmg, dmgType) in damages)
+    {
+      int actualDmg = dmg;
+      
+      if (dmgType == Element.Fire)
+      {
+        if (fireResistance)
+        {
+          actualDmg = int.Max(1, actualDmg / 2);
+          msgs.Add("Flames sputter about them!");
+        }
+        else
+        {
+          msgs.Add("They are engulfed in flames!");
+        }
+      }
+       
+      totalDmg += actualDmg;
+    }
+
+    HP = int.Max(HP - totalDmg, 0);
     if (HP < 1)
     {
       Condition = "DEAD";
-      return $"{Name} is killed!";
+      msgs.Add($"{Name} is killed!");
     }
 
-    return "";
+    return string.Join(" ", msgs);
   }
 
   public bool UseableItems
@@ -624,7 +648,7 @@ class Party
       {
         if (c.Condition == "POISONED")
         {
-          string s = c.ReceiveDmg(1);
+          string s = c.ReceiveDmg([(1, Element.None)]);
           if (s != "")
             gs.Say(s);
           gs.Alert = DateTime.UtcNow.AddMilliseconds(500);

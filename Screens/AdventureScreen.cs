@@ -128,7 +128,7 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       foreach (var c in GS.Party.Members.OfType<Character>())      
       {
         int dmg = app.Rng.Next(1, 7) + app.Rng.Next(1, 7);
-        string s = c.ReceiveDmg(dmg);
+        string s = c.ReceiveDmg([(dmg, Element.None)]);
         GS.Say($"{c.Name} takes {dmg} damage from the fall!");
         if (s != "")
           GS.Say(s);

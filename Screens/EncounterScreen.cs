@@ -9,7 +9,6 @@
 // with this software. If not, 
 // see <http://creativecommons.org/publicdomain/zero/1.0/>.
 
-using System.Text.RegularExpressions;
 using SDL;
 
 namespace BardsTaleKnockOff;
@@ -627,6 +626,8 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
           buffs.Add("Mage gauntlets");
         else if (buff.Buff == Buff.VorpalPlating)
           buffs.Add("Vorpal plating");
+        else if (buff.Buff == Buff.FireInfusion)
+          buffs.Add("Infused with fire");
       }
       if (buffs.Count > 0)
         lines.Add(string.Join("; ", buffs));

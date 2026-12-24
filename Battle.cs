@@ -644,7 +644,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
 
         int targetDmg = save == SaveResult.Partial ? int.Max(1, dmg / 2) : dmg;
         Messages.Enqueue($"{target.FullName.Capitalize()} {hitVerb} for {targetDmg} hp.");
-        string s = target.ReceiveDmg(targetDmg, element);
+        string s = target.ReceiveDmg([(targetDmg, element)]);
         if (s != "")
           Messages.Enqueue(s);
 
@@ -762,7 +762,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     msg += $" for {dmg} hp!";
     Messages.Enqueue(msg);
 
-    string s = target.ReceiveDmg(dmg);
+    string s = target.ReceiveDmg([(dmg, Element.None)]);
     if (s != "")
       Messages.Enqueue(s);
   }
@@ -803,16 +803,28 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (m.Condition == "OLD")
       roll -= 10;
 
+    bool fireInfusion = m.Buffs.Any(b => b.Buff == Buff.FireInfusion);
+
     if (roll >= toHitTarget || nat20)
     {
       int dmg = rng.Next(m.DmgLow, m.DmgHigh + 1) + mods.Damage;
       if (m.Condition == "OLD")
         dmg /= 4;
       Messages.Enqueue($"{n} {m.Verb} {target.FullName} and hits for {dmg} hp!");
-      string s = target.ReceiveDmg(dmg);
+
+      // Build damage list: normal damage + optional fire infusion damage
+      List<(int Dmg, Element Type)> damages = [(dmg, Element.None)];
+      int fireDmg = 0;
+      if (fireInfusion)
+      {
+        fireDmg = rng.Next(2, 8) + rng.Next(2, 8);
+        damages.Add((fireDmg, Element.Fire));
+      }
+
+      string s = target.ReceiveDmg(damages);
       if (s != "")
         Messages.Enqueue(s);
-
+      
       if (m.HasFlag(MonsterFlag.Poison))
       {
         var save = target.RollSavingThrow(m.Rank, rng);
@@ -921,7 +933,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
       if (criticalHit)
         KillMonster(monsterGroup, monsterHit, gs);
       else
-        DamageMonster(monsterGroup, monsterHit, dmg, Element.Piercing, gs, Messages);
+        DamageMonster(monsterGroup, monsterHit, [(dmg, Element.Piercing)], gs, Messages);
     } 
     else
     {
@@ -944,7 +956,7 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     if (monsterGroup != -1 && Foes[monsterGroup].Count == 0)
       return;
 
-    bool hiding = false, smiting = false, shadowStrike = false, cleave = false;
+    bool hiding = false, smiting = false, shadowStrike = false, cleave = false, fireInfusion = false;
     foreach (TempBuff b in c.Buffs)
     {
       if (b.Buff == Buff.Hiding)
@@ -955,6 +967,8 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
         shadowStrike = true;
       else if (b.Buff == Buff.Cleave)
         cleave = true;
+      else if (b.Buff == Buff.FireInfusion)
+        fireInfusion = true;
     }
  
     IBeing target = partyTarget is not null ? partyTarget : Foes[monsterGroup].Monsters[0];
@@ -1046,40 +1060,59 @@ class Battle(GameState gs, Rng rng, List<MonsterGroup> foes)
     // If you attack from hiding, you are no longer hiding
     c.Buffs = [.. c.Buffs.Where(b => b.Buff != Buff.Hiding)];
 
+    // Build the damage list: weapon damage + optional fire infusion damage
+    List<(int Dmg, Element Type)> damages = [(dmg, dmgType)];
+    int fireDmg = 0;
+    if (fireInfusion && hits > 0)
+    {
+        fireDmg = rng.Next(2, 8) + rng.Next(2, 8);
+        damages.Add((fireDmg, Element.Fire));
+    }
+
     if (partyTarget is not null)
     {
-      if (criticalHit)
-        dmg = int.MaxValue;
-      string msg = partyTarget.ReceiveDmg(dmg, dmgType);
-      if (!criticalHit && !string.IsNullOrEmpty(msg))
-        Messages.Enqueue(msg);
+        if (criticalHit)
+            damages = [(int.MaxValue, dmgType)];
+        string msg = partyTarget.ReceiveDmg(damages);
+        if (!criticalHit && !string.IsNullOrEmpty(msg))
+            Messages.Enqueue(msg);
+        if (fireDmg > 0 && !criticalHit)
+            Messages.Enqueue($"Flames engulf {partyTarget.FullName} for {fireDmg} fire damage!");
     }
     else if (cleave)
     {
-      do
-      {
-        int monsterHit = rng.Next(Foes[monsterGroup].Count);        
-        dmg = DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);  
-      }
-      while (Foes[monsterGroup].Count > 0 && dmg > 0);
+        // Cleave carries leftover damage to the next monster. Leftover is a
+        // single value, so it keeps the weapon's damage type.
+        var currentDamages = damages;
+        do
+        {
+            int monsterHit = rng.Next(Foes[monsterGroup].Count);
+            int leftover = DamageMonster(monsterGroup, monsterHit, currentDamages, gs, Messages);
+            currentDamages = leftover > 0 ? [(leftover, dmgType)] : [];
+        }
+        while (Foes[monsterGroup].Count > 0 && currentDamages.Count > 0);
     }
     else 
     {
-      int monsterHit = rng.Next(Foes[monsterGroup].Count);
-      if (criticalHit)
-        KillMonster(monsterGroup, monsterHit, gs);
-      else
-        DamageMonster(monsterGroup, monsterHit, dmg, dmgType, gs, Messages);
+        int monsterHit = rng.Next(Foes[monsterGroup].Count);
+        if (criticalHit)
+            KillMonster(monsterGroup, monsterHit, gs);
+        else
+        {
+            string targetName2 = Foes[monsterGroup].Monsters[monsterHit].FullName;
+            DamageMonster(monsterGroup, monsterHit, damages, gs, Messages);            
+        }
     }
   }
 
   // Killing a monster shifts the indexes of the ones after it in the group,
   // so when damaging a whole group, loop from the back.
-  public int DamageMonster(int group, int targetNum, int dmg, Element dmgType, GameState gs, Queue<string> msgQ)
+  public int DamageMonster(int group, int targetNum, List<(int Dmg, Element Type)> damages, GameState gs, Queue<string> msgQ)
   {
     Monster m = Foes[group].Monsters[targetNum];
-    int leftOverDmg = -(m.HP - dmg);
-    string msg = m.ReceiveDmg(dmg, dmgType);
+    int totalDmg = damages.Sum(d => d.Dmg);
+    int leftOverDmg = -(m.HP - totalDmg);
+    string msg = m.ReceiveDmg(damages);
     if (!string.IsNullOrEmpty(msg))
       msgQ.Enqueue(msg);
 

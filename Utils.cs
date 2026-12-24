@@ -17,9 +17,9 @@ enum SaveResult { Success, Partial, Failure }
 enum Flame { None, Fire, Blue, Purple }
 record StatusIcons(Flame Light, bool Shoe, bool Eye, Dir Facing, bool Shield, bool Carpet);
 
-enum Buff { AirArmour, Alacrity, AreaEnchant, BattleSkill, Cleave, Compass, Defending, EbenezumEscape, FreezeFoe, 
-            GreaterRevelation, MageFlame, LocateTraps, Levitation, MysticCoatOfArmour, MysticShield, OgreStrength, 
-            Hiding, Hypnotized, Invisibility, MageGauntlets, PhaseBlur, Revelation, SoftStep, SorcShield, Smite, 
+enum Buff { AirArmour, Alacrity, AreaEnchant, BattleSkill, Cleave, Compass, Defending, EbenezumEscape, FreezeFoe,
+            FireInfusion, GreaterRevelation, MageFlame, LocateTraps, Levitation, MysticCoatOfArmour, MysticShield, OgreStrength,
+            Hiding, Hypnotized, Invisibility, MageGauntlets, PhaseBlur, Revelation, SoftStep, SorcShield, Smite,
             SteelLight, Torch, VorpalPlating, ShadowStrike }
 
 [Flags]
@@ -63,7 +63,7 @@ interface IBeing
   string RoleName { get; }
 
   SaveResult RollSavingThrow(int power, Rng rng);
-  string ReceiveDmg(int dmg, Element dmgType = Element.None);
+  string ReceiveDmg(List<(int Dmg, Element Type)> damages);
 }
 
 // Facts are saved polymorphically: each subtype needs a [JsonDerivedType]

@@ -53,6 +53,7 @@ class Spells
     new("STFL","Star Flare", 3, 6, 40, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("SPTO","Spectre Touch", 4, 8, 70, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("FIIN","Fire Infusion", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -167,7 +168,18 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           if (target.Condition == "POISONED")
           {
             target.Condition = "";
-            msgBuffer.Add($"{target.Name} is no longer poisoned.");
+            msgBuffer.Add($"{target.FullName.Capitalize()} is no longer poisoned.");
+          }
+        }
+        break;
+      case "FIIN":
+        if (target is not null)
+        {
+          caster.MP -= spell.Cost;
+          if (!target.Buffs.Any(b => b.Buff == Buff.FireInfusion)) 
+          {
+            msgBuffer.Add($"{target.FullName.Capitalize()} is surround by flames.");
+            target.Buffs.Add(new TempBuff(Buff.FireInfusion, ulong.MaxValue, true));
           }
         }
         break;
@@ -509,7 +521,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       
       List<string> msgs = [ $"{n.Capitalize()} is burnt for {dmg} hp!" ];
       Queue<string> q = new();
-      battle.DamageMonster(monsterGroup, targetNum, dmg, Element.Holy, gs, q);
+      battle.DamageMonster(monsterGroup, targetNum, [(dmg, Element.Holy)], gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
       return msgs;
@@ -560,7 +572,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
 
       Queue<string> q = new();
       q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {individualDmg} hp!");
-      battle.DamageMonster(monsterGroup, j, individualDmg, dmgType, gs, q);
+      battle.DamageMonster(monsterGroup, j, [(individualDmg, dmgType)], gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
     }
@@ -626,7 +638,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       
       Queue<string> q = new();
       q.Enqueue($"{Util.CalcName(m).DefArticle().Capitalize()} is {verb} for {dmg} hp!");
-      battle.DamageMonster(monsterGroup, targetNum, dmg, dmgType, gs, q);
+      battle.DamageMonster(monsterGroup, targetNum, [(dmg, dmgType)], gs, q);
       while (q.Count > 0)
         msgs.Add(q.Dequeue());
     }

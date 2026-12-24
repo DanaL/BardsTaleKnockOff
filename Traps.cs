@@ -38,7 +38,7 @@ class Traps
       }
 
       msgs.Add($"{mem.Name} is hit for {dmg} hp!");
-      string s = mem.ReceiveDmg(dmg);
+      string s = mem.ReceiveDmg([(dmg, Element.None)]);
       if (!string.IsNullOrEmpty(s))
         msgs.Add(s);
     }
@@ -83,7 +83,7 @@ class Traps
     }
 
     msgs.Add($"They are hit for {dmg} hp!");
-    string s = c.ReceiveDmg(dmg);
+    string s = c.ReceiveDmg([(dmg, Element.None)]);
     if (!string.IsNullOrEmpty(s))
       msgs.Add(s);
 
@@ -130,7 +130,7 @@ class Traps
     msgs.Add($"They are poisoned!");
     c.Condition = "POISONED";
     
-    string s = c.ReceiveDmg(dmg);
+    string s = c.ReceiveDmg([(dmg, Element.None)]);
     if (!string.IsNullOrEmpty(s))
       msgs.Add(s);
 
