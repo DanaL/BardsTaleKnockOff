@@ -58,7 +58,7 @@ unsafe class Program
     // window sizes are in points and each point is 2x2 pixels.
     SDL_Window* window;
     SDL_Renderer* renderer;
-    if (!SDL_CreateWindowAndRenderer("Bard's Tale Knock-Off", GameUI.ScreenW * scale, GameUI.ScreenH * scale,
+    if (!SDL_CreateWindowAndRenderer("Some Other Tale", GameUI.ScreenW * scale, GameUI.ScreenH * scale,
           SDL_WindowFlags.SDL_WINDOW_RESIZABLE | SDL_WindowFlags.SDL_WINDOW_HIGH_PIXEL_DENSITY, &window, &renderer))
     {
       Console.Error.WriteLine($"Couldn't create window: {SDL_GetError()}");
