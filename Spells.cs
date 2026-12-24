@@ -55,6 +55,7 @@ class Spells
     new("SPTO","Spectre Touch", 4, 8, 70, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("FIIN","Fire Infusion", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
+    new("STTO","Stone Touch", 5, 8, 10, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -308,6 +309,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "STLI":
         Stli(caster, spell.Cost, gs);
+        break;
+      case "STTO":
+        msgBuffer.AddRange(Stto(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "SUDE":
         msgBuffer.Add(Sude(caster, spell.Cost, gs, rng));
@@ -674,6 +678,31 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   {
     caster.MP -= cost;
     return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 15, 60, Element.Necrotic, "drained", rng, gs);    
+  }
+
+  public List<string> Stto(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    List<string> msgs = [];
+    caster.MP -= cost;
+
+    if (foes[monsterGroup].Count > 0)
+    {
+      int targetNum = rng.Next(foes[monsterGroup].Count);
+      Monster m = foes[monsterGroup].Monsters[targetNum];
+      SaveResult save = m.RollSavingThrow(caster.MagicPower, rng);
+      if (save == SaveResult.Failure)
+      {
+        msgs.Add("...and it are Stoned!");
+        m.Condition = "STONED";
+        m.HP = 0;
+      }
+      else
+      {
+        msgs.Add("...but it resist!");
+      }
+    }
+
+    return msgs;
   }
 
   public List<string> Drbr(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
