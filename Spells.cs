@@ -37,7 +37,8 @@ class Spells
     new("FLRE","Flesh Restore", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.PartyMember),
     new("INWO","Instant Wolf", 4, 6, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
     new("GRRE","Greater Revelation", 5, 7, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
-    new("SHSP","Shock Sphere", 5, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("SHSP","Shock Sphere", 5, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
+    new("DASW","Dancing Sword", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.None),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
@@ -148,6 +149,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           caster.Buffs.Add(new TempBuff(Buff.Cleave, gs.Turn, true));
           battle.CharacterMeleeAttack(caster, monsterGroup);
         }
+        break;
+      case "DASW":
+        Dasw(caster, spell.Cost, gs, rng);
         break;
       case "DECO":
         Decoy(caster, spell.Cost, gs, rng);
@@ -386,6 +390,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     gs.Party.Special = MonsterCatalog.Get(Monsters.Wolf, rng);
     
     return $"{caster.FullName} conjures a wolf!";
+  }
+
+  string Dasw(Character caster, int cost, GameState gs, Rng rng)
+  {
+    caster.MP -= cost;
+    gs.Party.Special = MonsterCatalog.Get(Monsters.DancingSword, rng);
+    
+    return $"{caster.FullName} summons a Dancing Sword!";
   }
 
   string Decoy(Character caster, int cost, GameState gs, Rng rng)

@@ -278,7 +278,7 @@ sealed class BattleScreen : IScreen, ICastSpellScreen, IMonsterPickScreen, IPart
 
   public void Cleanup()
   {
-    if (_app.GameState.Party.Special is Monster m && m.Incapacitated)
+    if (_app.GameState.Party.Special is Monster m && (m.Incapacitated || m.HasFlag(MonsterFlag.Temporary)))
       _app.GameState.Party.Special = null;
     _app.GameState.Party.ClearCombatBuffs();
     _app.GameState.Messages.Clear();

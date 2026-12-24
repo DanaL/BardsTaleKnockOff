@@ -23,7 +23,8 @@ enum MonsterFlag
   Dragon          = 0b0000000000100000,
   Possession      = 0b0000000001000000,
   Illusion        = 0b0000000010000000,
-  Demon           = 0b0000000100000000
+  Demon           = 0b0000000100000000,
+  Temporary       = 0b0000001000000000
 }
 
 enum MonsterScript { Melee, Conjurer0, Magician0, Conjurer1, Magician1, Sorcerer0, Necromancer0, RedDragon, BlueDragon, BlackDragon, GreenDragon, Dummy };
@@ -126,7 +127,7 @@ enum Monsters
   Goblin, Orc, Skeleton, Conjurer0, Magician0, FeralDog, Spider, Ogre, Nomad, Mercenary, Barbarian, Wolf, BlackWidow, 
   Slime, AcidicSlime, HalfOrc, Zombie, Swordsman, Conjurer1, Magician1, Sorcerer0, Necromancer0, OrcChieftain, GreaterOoze, 
   Assassin, Werewolf, Wight, Bladesman, GoblinLord, Ghoul, StoneGiant, Spinner, StoneElemental, Wraith, RedDragon, BlueDragon, 
-  GreenDragon, BlackDragon, Decoy
+  GreenDragon, BlackDragon, Decoy, DancingSword
 }
 
 class MonsterCatalog
@@ -172,6 +173,7 @@ class MonsterCatalog
     Monsters.GreenDragon => new Monster("Green Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2816, rng.Next(500, 10001), MonsterScript.GreenDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Poison, Element.None),
     Monsters.BlackDragon => new Monster("Black Dragon", 1, rng.Next(14, 45), 10, 4, 44, 2816, rng.Next(500, 10001), MonsterScript.BlackDragon, "bites", "dragon.png", MonsterFlag.Dragon, 7, Element.Acid, Element.None),
     Monsters.Decoy => new Monster("Decoy", 10, rng.Next(2, 33), 12, 0, 0, 0, 0, MonsterScript.Dummy, "", "ghoul.png", MonsterFlag.Illusion, 1, Element.None, Element.None),
+    Monsters.DancingSword => new Monster("Dancing Sword", -3, 20, 11, 5, 30, 0, 0, MonsterScript.Melee, "stabs", "knight.png", MonsterFlag.Temporary, 6, Element.None, Element.None),
     _ => throw new Exception($"Unknown monster id {id}")  
   };
 }
