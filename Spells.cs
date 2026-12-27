@@ -39,6 +39,8 @@ class Spells
     new("GRRE","Greater Revelation", 5, 7, 0, SpellDuration.Long, SpellContext.Exploring, Role.Conjurer, SpellTarget.None),
     new("SHSP","Shock Sphere", 5, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Conjurer, SpellTarget.Monsters),
     new("DASW","Dancing Sword", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.None),
+    new("INOG","Instant Ogre", 6, 9, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
+    new("MALE","Major Levitation", 6, 8, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
@@ -200,6 +202,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       case "HYIM":
         Hyim(caster, monsterGroup, spell.Cost, rng, gs);
         break;
+      case "INOG":
+        Inog(caster, spell.Cost, gs, rng);
+        break;
       case "INWO":
         Inwo(caster, spell.Cost, gs, rng);
         break;
@@ -215,7 +220,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         Lere(caster, gs, spell.Cost);
         break;
       case "LEVI":
-        Levi(caster, DURATION_SHORT, gs, spell.Cost);
+        Levi(caster, gs.Turn + DURATION_SHORT, gs, spell.Cost);
         break;
       case "LOTR":        
         caster.MP -= spell.Cost;
@@ -232,6 +237,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           if (!target.Buffs.Any(b => b.Buff == Buff.MageGauntlets))
             target.Buffs.Add(new TempBuff(Buff.MageGauntlets, ulong.MaxValue, true));
         }
+        break;
+      case "MALE":
+        Levi(caster, ulong.MaxValue, gs, spell.Cost);
         break;
       case "MIJA":
         msgBuffer.AddRange(Mija(caster, monsterGroup, spell.Cost, rng, gs));
@@ -404,6 +412,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return $"{caster.FullName} summons a Dancing Sword!";
   }
 
+  string Inog(Character caster, int cost, GameState gs, Rng rng)
+  {
+    caster.MP -= cost;
+    gs.Party.Special = MonsterCatalog.Get(Monsters.Ogre, rng);
+    
+    return $"{caster.FullName} conjures an Ogre!";
+  }
+
   string Decoy(Character caster, int cost, GameState gs, Rng rng)
   {
     caster.MP -= cost;
@@ -482,7 +498,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   {
     caster.MP -= cost;
     gs.Party.Buffs = [.. gs.Party.Buffs.Where(b => b.Buff != Buff.Levitation)];
-    gs.Party.Buffs.Add(new TempBuff(Buff.Levitation, gs.Turn + duration, false));
+    gs.Party.Buffs.Add(new TempBuff(Buff.Levitation, duration, false));
   }
 
   static void Mafl(Character caster, GameState gs, int cost)
