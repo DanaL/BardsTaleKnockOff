@@ -41,6 +41,7 @@ class Spells
     new("DASW","Dancing Sword", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Conjurer, SpellTarget.None),
     new("INOG","Instant Ogre", 6, 9, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
     new("MALE","Major Levitation", 6, 8, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
+    new("FLAN","Flesh Anew", 7, 12, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.FullParty),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
@@ -166,17 +167,14 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         caster.MP -= spell.Cost;
         throw new AbortBattleException(caster.Name);
       case "FLRE":
-        if (target is not null && target.Condition != "DEAD")
+        caster.MP -= spell.Cost;
+        msgBuffer.AddRange(Flre(target, rng));
+        break;
+      case "FLAN":
+        caster.MP -= spell.Cost;
+        foreach (var b in gs.Party.ActiveMembers())
         {
-          caster.MP -= spell.Cost;
-          int hp = rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7);
-          target.HP = int.Min(target.HP + hp, target.MaxHP);
-          msgBuffer.Add($"{target.Name} is healed for {hp} hp.");
-          if (target.Condition == "POISONED")
-          {
-            target.Condition = "";
-            msgBuffer.Add($"{target.FullName.Capitalize()} is no longer poisoned.");
-          }
+          msgBuffer.AddRange(Flre(b, rng));
         }
         break;
       case "FIIN":
@@ -426,6 +424,25 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     gs.Party.Special = MonsterCatalog.Get(Monsters.Decoy, rng);
     
     return $"{caster.FullName} creates a decoy!";
+  }
+
+  List<string> Flre(IBeing? target, Rng rng)
+  {
+    List<string> msgs = [];
+
+    if (target is not null && target.Condition != "DEAD")
+    {      
+      int hp = rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7) + rng.Next(1, 7);
+      target.HP = int.Min(target.HP + hp, target.MaxHP);
+      msgs.Add($"{target.Name} is healed for {hp} hp.");
+      if (target.Condition == "POISONED")
+      {
+        target.Condition = "";
+        msgs.Add($"{target.FullName.Capitalize()} is no longer poisoned.");
+      }
+    }
+
+    return msgs;
   }
 
   public static void Phbl(Character caster, GameState gs, int cost)
