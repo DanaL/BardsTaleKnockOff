@@ -774,6 +774,33 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       return;
     }
 
+    if (spell.Code == "APAR")
+    {
+      _caster.MP -= spell.Cost;
+      app.Screens.Push(new ApportArcaneScreen(app, (level, x, y) =>
+      {
+        int lvlCount = GS.Regions[GS.CurrRegion].Count;
+        int destLevel = level - 1;
+
+        if (destLevel < 0 || destLevel >= lvlCount)
+        {
+          GS.Say("The spell fizzles!");
+        }
+        else
+        {
+          GS.CurrLevel = destLevel;
+          GS.X = DungeonLevel.Wrap(x);
+          GS.Y = DungeonLevel.Wrap(y);
+          GS.Say("Bamf!");
+          CheckLocation();
+          ResolveTurn();
+          Divination();
+          CheckForSpinner();
+        }
+      }));
+      return;
+    }
+
     if (spell.Target == SpellTarget.None || spell.Target == SpellTarget.FullParty || spell.Target == SpellTarget.Self)
     {
       SpellResolver sr = new([], new Battle(app.GameState, app.Rng, []));

@@ -42,6 +42,7 @@ class Spells
     new("INOG","Instant Ogre", 6, 9, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
     new("MALE","Major Levitation", 6, 8, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.None),
     new("FLAN","Flesh Anew", 7, 12, 0, SpellDuration.NA, SpellContext.Both, Role.Conjurer, SpellTarget.FullParty),
+    new("APAR","Apport Arcane", 7, 15, 0, SpellDuration.NA, SpellContext.Exploring, Role.Conjurer, SpellTarget.FullParty),
 
     // Magician
     new("VOPL","Vorpal Plating", 1, 3, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
