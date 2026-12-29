@@ -60,6 +60,7 @@ class Spells
     new("DRBR","Dragon Breath", 4, 7, 30, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("FIIN","Fire Infusion", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
     new("STTO","Stone Touch", 5, 8, 10, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
+    new("YMCA","Mystic Coat of Armour", 6, 10, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -244,7 +245,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         msgBuffer.AddRange(Mija(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "MYSH":
-        Mysh(caster, gs, spell.Cost);
+        Mysh(caster, gs, gs.Turn + DURATION_MEDIUM, spell.Cost);
         break;
       case "OGST":
         if (target is not null)
@@ -345,6 +346,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           if (!target.Buffs.Any(b => b.Buff == Buff.VorpalPlating))
             target.Buffs.Add(new TempBuff(Buff.VorpalPlating, ulong.MaxValue, true));
         }
+        break;
+      case "YMCA":
+        Mysh(caster, gs, ulong.MaxValue, spell.Cost);
         break;
       default:
         throw new Exception($"Unknown spell: {spell.Code}!");
@@ -486,15 +490,15 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     }
   }
 
-  public static void Mysh(Character caster, GameState gs, int cost)
+  public static void Mysh(Character caster, GameState gs, ulong duration, int cost)
   {
     caster.MP -= cost;
 
     foreach (IBeing b in gs.Party.ActiveMembers())
     {
       // Mystic Shield and Mystic Coat of Armour can't stack/exist together      
-      b.Buffs = [.. b.Buffs.Where(b => b.Buff != Buff.MysticShield && b.Buff != Buff.MysticCoatOfArmour)];
-      b.Buffs.Add(new TempBuff(Buff.MysticShield, gs.Turn + DURATION_MEDIUM, false));
+      b.Buffs = [.. b.Buffs.Where(b => b.Buff != Buff.MysticShield)];
+      b.Buffs.Add(new TempBuff(Buff.MysticShield, duration, false));
     }
   }
   

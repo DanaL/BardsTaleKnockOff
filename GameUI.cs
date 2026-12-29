@@ -359,7 +359,7 @@ unsafe class GameUI
     bool shield = false;
     foreach (var c in gs.Party.Members.OfType<Character>())
     {
-      if (c.Buffs.Any(b => b.Buff == Buff.MysticCoatOfArmour || b.Buff == Buff.MysticShield))
+      if (c.Buffs.Any(b => b.Buff == Buff.MysticShield))
       {
         shield = true;
         break;

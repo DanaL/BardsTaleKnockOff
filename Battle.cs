@@ -1252,7 +1252,7 @@ static class CombatMods
         mods -= 2;
       else if (buff.Buff == Buff.SorcShield)
         mods -= 1;
-      else if (buff.Buff == Buff.MysticShield || buff.Buff == Buff.MysticCoatOfArmour)
+      else if (buff.Buff == Buff.MysticShield)
         mods -= 2;
     }
 
