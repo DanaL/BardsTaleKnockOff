@@ -263,7 +263,7 @@ unsafe class ViewRenderer(SDL_Renderer* renderer, string assetDir)
         var (x, y) = Square(lat, depth);
         Tile tile = map.TileAt(x, y);
 
-        var farTex = EdgeTexture(tile.EdgeForDir(facing));
+        var farTex = EdgeTexture(gs, x, y, facing, tile);
         if (farTex != null)
         {
           var farShade = twilight ? Shade.Fixed(EdgeLight()) : Shade.Flat(WallZ(depth + 1));
@@ -274,9 +274,9 @@ unsafe class ViewRenderer(SDL_Renderer* renderer, string assetDir)
         }
 
         if (lat <= 0)
-          DrawSide(EdgeTexture(tile.EdgeForDir(facing.TurnLeft())), lat, depth, false, originX, originY);
+          DrawSide(EdgeTexture(gs, x, y, facing.TurnLeft(), tile), lat, depth, false, originX, originY);
         if (lat >= 0)
-          DrawSide(EdgeTexture(tile.EdgeForDir(facing.TurnRight())), lat, depth, true, originX, originY);
+          DrawSide(EdgeTexture(gs, x, y, facing.TurnRight(), tile), lat, depth, true, originX, originY);
 
         var floorTex = tile.Floor switch
         {
@@ -314,11 +314,16 @@ unsafe class ViewRenderer(SDL_Renderer* renderer, string assetDir)
 
     (int x, int y) Square(int lat, int depth) => (px + depth * fx + lat * rx, py + depth * fy + lat * ry);
 
-    SDL_Texture* EdgeTexture(Edge edge)
+    SDL_Texture* EdgeTexture(GameState gs, int x, int y, Dir dir, Tile tile)
     {
+      if (gs.CurrMap.TempOpenSqs.ContainsKey((x, y, dir)))
+        return null;
+
+      Edge edge = tile.EdgeForDir(dir);
+
       if (_revealSecretDoors && edge == Edge.IllusoryWall)
         return null;
-        
+            
       string? name = edge.EdgeSheet();
       return name is not null ? Sheet(name) : null;
     }

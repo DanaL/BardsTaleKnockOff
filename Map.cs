@@ -141,7 +141,8 @@ class DungeonLevel
   public Dictionary<(int, int), string> Messages { get; } = [];
   public Dictionary<(int, int), List<Encounter>> Encounters { get; } = [];
   public Dictionary<(int, int), (int, int)> Teleporters { get; } = [];
-  
+  public Dictionary<(int, int, Dir), ulong> TempOpenSqs { get; } = [];
+
   public static int Wrap(int v) => ((v % MAP_SIZE) + MAP_SIZE) % MAP_SIZE;
   public Tile TileAt(int x, int y) => _tiles[Wrap(x), Wrap(y)];
   public void SetTile(int x, int y, Tile tile) => _tiles[Wrap(x), Wrap(y)] = tile;
@@ -152,10 +153,11 @@ class DungeonLevel
     var tile = TileAt(x, y);
     Edge edge = tile.EdgeForDir(side);
     
+    if (TempOpenSqs.ContainsKey((x, y, side)))
+      return true;
+      
     if (edge is Edge.Wall or Edge.PermWall or Edge.HouseWall or Edge.HouseWallGr or Edge.Portcullis)
       return false;
-    //if (edge is Edge.PermWall or Edge.Portcullis)
-    //  return false;
       
     var (dx, dy) = side.Delta();
     return !TileAt(x + dx, y + dy).Feature.Blocks();

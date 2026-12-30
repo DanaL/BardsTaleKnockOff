@@ -694,6 +694,16 @@ sealed class AdventureScreen(App app) : IScreen, IPartyPickScreen, ICastSpellScr
       }
     }
 
+    // Clear out temporary open walls (currently only created by Phase Door)
+    List<(int, int, Dir)> toRemove = [];
+    foreach (var kvp in GS.CurrMap.TempOpenSqs)
+    {
+      if (kvp.Value < GS.Turn)
+        toRemove.Add(kvp.Key);
+    }
+    foreach (var key in toRemove)
+      GS.CurrMap.TempOpenSqs.Remove(key);
+
     _idleTime = 0;
     ++GS.Turn;
 

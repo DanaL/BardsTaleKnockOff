@@ -61,6 +61,7 @@ class Spells
     new("FIIN","Fire Infusion", 5, 8, 0, SpellDuration.Combat, SpellContext.Combat, Role.Magician, SpellTarget.PartyMember),
     new("STTO","Stone Touch", 5, 8, 10, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("YMCA","Mystic Coat of Armour", 6, 10, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
+    new("PHDO", "Phase Door", 6, 9, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -121,6 +122,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
   public List<string> Cast(SpellInfo spell, Character caster, Rng rng, int monsterGroup, IBeing? target, GameState gs)
   {
     List<string> msgBuffer = [];
+    string s;
 
     switch (spell.Code)
     {
@@ -258,6 +260,11 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       case "PHBL":
         Phbl(caster, gs, spell.Cost);
         break;
+      case "PHDO":
+        s = PhaseDoor(caster, gs, spell.Cost);
+        if (s != "")
+          msgBuffer.Add(s);
+        break;
       case "REDE":
         msgBuffer.AddRange(Rede(caster, monsterGroup, spell.Cost, rng, gs));
         break;
@@ -266,7 +273,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "SCSI":
         caster.MP -= spell.Cost;
-        string s = "You are ";
+        s = "You are ";
         if (gs.CurrRegion == "town")
           s += $"in town at X {gs.X}, Y {gs.Y}. ";
         else
@@ -459,6 +466,23 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       if (!c.Buffs.Any(b => b.Buff == Buff.PhaseBlur))
         c.Buffs.Add(new TempBuff(Buff.PhaseBlur, uint.MaxValue, true));
     }
+  }
+
+  public static string PhaseDoor(Character caster, GameState gs, int cost)
+  {
+    caster.MP -= cost;
+
+    (int dx, int dy) = gs.Facing.Delta();
+    int nx = gs.X + dx;
+    int ny = gs.Y + dy;
+    if (gs.CurrTile.EdgeForDir(gs.Facing) != Edge.Wall)
+      return "The spell fizzles.";
+    if (gs.CurrMap.TileAt(nx, ny).EdgeForDir(gs.Facing.Opposite()) != Edge.Wall)
+      return "The spell fizzles.";
+
+    gs.CurrMap.TempOpenSqs[(gs.X, gs.Y, gs.Facing)] = gs.Turn;
+
+    return "";
   }
 
   public List<string> Rede(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
