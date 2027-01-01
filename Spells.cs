@@ -63,6 +63,7 @@ class Spells
     new("YMCA","Mystic Coat of Armour", 6, 10, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
     new("PHDO", "Phase Door", 6, 9, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
     new("REST","Restoration", 7, 12, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
+    new("DEST","Deathstrike", 7, 14, 10, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -164,6 +165,9 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "DECO":
         Decoy(caster, spell.Cost, gs, rng);
+        break;
+      case "DEST":
+        msgBuffer.AddRange(DeathStrike(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "DRBR":
         msgBuffer.AddRange(Drbr(caster, monsterGroup, spell.Cost, rng, gs));
@@ -328,7 +332,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
           gs.Party.Buffs.Add(new TempBuff(Buff.SoftStep, gs.Turn + DURATION_MEDIUM, false));
         break;
       case "SPTO":
-        msgBuffer.AddRange(Spto(caster, monsterGroup, spell.Cost, rng, gs));
+        msgBuffer.AddRange(SpectreTouch(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "STFL":
         msgBuffer.AddRange(Stfl(caster, monsterGroup, spell.Cost, rng, gs));
@@ -337,7 +341,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         Stli(caster, spell.Cost, gs);
         break;
       case "STTO":
-        msgBuffer.AddRange(Stto(caster, monsterGroup, spell.Cost, rng, gs));
+        msgBuffer.AddRange(StoneTouch(caster, monsterGroup, spell.Cost, rng, gs));
         break;
       case "SUDE":
         msgBuffer.Add(Sude(caster, spell.Cost, gs, rng));
@@ -747,13 +751,13 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 2, 8, Element.Psychic, "blasted", rng, gs);    
   }
 
-  public List<string> Spto(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  public List<string> SpectreTouch(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     caster.MP -= cost;
     return DmgSingleTargetSpellScales(caster, caster.Level, monsterGroup, 15, 60, Element.Necrotic, "drained", rng, gs);    
   }
 
-  public List<string> Stto(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  public List<string> StoneTouch(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
   {
     List<string> msgs = [];
     caster.MP -= cost;
@@ -765,13 +769,40 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
       SaveResult save = m.RollSavingThrow(caster.MagicPower, rng);
       if (save == SaveResult.Failure)
       {
-        msgs.Add("...and it are Stoned!");
+        msgs.Add("...and it is Stoned!");
         m.Condition = "STONED";
         m.HP = 0;
       }
       else
       {
-        msgs.Add("...but it resist!");
+        msgs.Add("...but it resists!");
+      }
+    }
+
+    return msgs;
+  }
+
+  public List<string> DeathStrike(Character caster, int monsterGroup, int cost, Rng rng, GameState gs)
+  {
+    List<string> msgs = [];
+    caster.MP -= cost;
+
+    if (foes[monsterGroup].Count > 0)
+    {
+      int targetNum = rng.Next(foes[monsterGroup].Count);
+      Monster m = foes[monsterGroup].Monsters[targetNum];
+
+      // In the Bard's Tale 1 manual, Deathstrike seems to be the same as
+      // Stone Touch, but more likely to work
+      SaveResult save = m.RollSavingThrow(caster.MagicPower + 4, rng);
+      if (save == SaveResult.Failure)
+      {
+        msgs.Add("...and it is killed!");
+        m.HP = 0;
+      }
+      else
+      {
+        msgs.Add("...but it resists!");
       }
     }
 
