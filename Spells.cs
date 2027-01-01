@@ -62,6 +62,7 @@ class Spells
     new("STTO","Stone Touch", 5, 8, 10, SpellDuration.NA, SpellContext.Combat, Role.Magician, SpellTarget.Monsters),
     new("YMCA","Mystic Coat of Armour", 6, 10, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
     new("PHDO", "Phase Door", 6, 9, 0, SpellDuration.NA, SpellContext.Exploring, Role.Magician, SpellTarget.None),
+    new("REST","Restoration", 7, 12, 0, SpellDuration.NA, SpellContext.Both, Role.Magician, SpellTarget.FullParty),
 
     // Sorcerer
     new("MIJA","Mind Jab", 1, 3, 40, SpellDuration.NA, SpellContext.Combat, Role.Sorcerer, SpellTarget.Monsters),
@@ -172,13 +173,13 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         throw new AbortBattleException(caster.Name);
       case "FLRE":
         caster.MP -= spell.Cost;
-        msgBuffer.AddRange(Flre(target, rng));
+        msgBuffer.AddRange(FleshRestore(target, rng));
         break;
       case "FLAN":
         caster.MP -= spell.Cost;
         foreach (var b in gs.Party.ActiveMembers())
         {
-          msgBuffer.AddRange(Flre(b, rng));
+          msgBuffer.AddRange(FleshRestore(b, rng));
         }
         break;
       case "FIIN":
@@ -270,6 +271,16 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
         break;
       case "REBU":
         msgBuffer.AddRange(Rebu(caster, monsterGroup, spell.Cost, rng, gs));
+        break;
+      case "REST":
+        msgBuffer.Add("The party is Restored!");
+        caster.MP -= spell.Cost;
+        foreach (var b in gs.Party.ActiveMembers())
+        {
+          b.HP = b.MaxHP;
+          if (b.Condition == "POISONED")
+            b.Condition = "";
+        }
         break;
       case "SCSI":
         caster.MP -= spell.Cost;
@@ -438,7 +449,7 @@ class SpellResolver(List<MonsterGroup> foes, Battle battle)
     return $"{caster.FullName} creates a decoy!";
   }
 
-  List<string> Flre(IBeing? target, Rng rng)
+  List<string> FleshRestore(IBeing? target, Rng rng)
   {
     List<string> msgs = [];
 
